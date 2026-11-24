@@ -624,7 +624,9 @@
     "returnPinAbove": "Ask for PIN on returns above",
     "returnPinAboveHint": "A cashier's return above this amount needs a manager PIN. 0 — never.",
     "defaultMinQuantity": "Default minimum stock",
-    "defaultMinQuantityHint": "Applied to new products without their own minimum. 0 — none."
+    "defaultMinQuantityHint": "Applied to new products without their own minimum. 0 — none.",
+    "lineDeletePin": "Ask for PIN to delete a line",
+    "lineDeletePinHint": "A cashier deleting a scanned item or clearing the ticket needs a manager PIN (once per ticket)."
   },
   "statistics": {
     "title": "Statistics",
@@ -656,7 +658,11 @@
     "inventory": "Inventory",
     "netProfit": "Net Profit",
     "profitMargin": "Profit Margin",
-    "profitCaveat": "Only calculated for sales made after this feature was added"
+    "profitCaveat": "Only calculated for sales made after this feature was added",
+    "cashiers": "Cashiers",
+    "returnReasons": "Return reasons",
+    "receipts": "Receipts",
+    "count": "Count"
   },
   "dashboard": {
     "recentSales": "Recent Sales",
@@ -1612,7 +1618,8 @@
     "menuItem": "Approval PIN",
     "discountReason": "Discount over the cashier's limit",
     "approvedBy": "Discount approved by",
-    "returnReason": "Return amount is above the limit"
+    "returnReason": "Return amount is above the limit",
+    "lineDeleteReason": "Deleting a line at the till"
   },
   "receipt": {
     "cartDiscountShare": "Share of ticket discount",
@@ -1624,5 +1631,16 @@
     "title": "Page not found",
     "hint": "The link is wrong or the page was removed.",
     "home": "Go to dashboard"
+  },
+  "reorder": {
+    "title": "Reorder list",
+    "subtitle": "Products at their minimum stock — by last supplier",
+    "noSupplier": "Unknown supplier",
+    "copy": "Copy",
+    "copied": "List copied — paste it into Telegram or SMS",
+    "min": "Min",
+    "suggested": "Order",
+    "empty": "Everything is in stock",
+    "emptyHint": "No product is at its minimum. Set minimum stock on products, or a default in settings."
   }
 }

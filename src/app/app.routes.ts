@@ -117,6 +117,7 @@ export const routes: Routes = [
           { path: 'out', loadComponent: () => import('./stock/pages/stock-out/stock-out.component').then((m) => m.StockOutComponent) },
           { path: 'adjustment', loadComponent: () => import('./stock/pages/stock-adjustment/stock-adjustment.component').then((m) => m.StockAdjustmentComponent) },
           { path: 'history', loadComponent: () => import('./stock/pages/stock-history/stock-history.component').then((m) => m.StockHistoryComponent) },
+          { path: 'reorder', loadComponent: () => import('./stock/pages/reorder/reorder.component').then((m) => m.ReorderComponent) },
           {
             path: 'expiry',
             loadComponent: () => import('./stock/pages/expiry/expiry.component').then((m) => m.ExpiryComponent)

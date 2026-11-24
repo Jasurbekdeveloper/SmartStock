@@ -169,7 +169,7 @@ export class DashboardComponent implements OnInit {
     const expiring = dated.expiring.size;
     const overdue = (this.latestDebts() ?? []).filter((d) => isOverdueDebt(d)).length;
     return [
-      { key: 'dashboard.attnLowStock', count: this.lowStockProducts().length, icon: 'inventory', tone: 'tone-red', link: '/products/list' },
+      { key: 'dashboard.attnLowStock', count: this.lowStockProducts().length, icon: 'inventory', tone: 'tone-red', link: '/stock/reorder' },
       { key: 'dashboard.attnExpired', count: expired, icon: 'event_busy', tone: 'tone-red', link: '/stock/expiry' },
       { key: 'dashboard.attnExpiring', count: expiring, icon: 'hourglass_bottom', tone: 'tone-amber', link: '/stock/expiry' },
       { key: 'dashboard.attnOverdue', count: overdue, icon: 'schedule', tone: 'tone-amber', link: '/debts/list' }

@@ -137,6 +137,8 @@
             <span>so'm</span>
           </label>
           <p class="text-xs text-gray-500 dark:text-gray-400">{{ 'settings.returnPinAboveHint' | translate }}</p>
+          <mat-slide-toggle [checked]="pp.lineDeletePin" (change)="setPosPolicy({ lineDeletePin: $event.checked })">{{ 'settings.lineDeletePin' | translate }}</mat-slide-toggle>
+          <p class="text-xs text-gray-500 dark:text-gray-400">{{ 'settings.lineDeletePinHint' | translate }}</p>
           <label class="flex flex-wrap items-center gap-3 pt-2">
             <span>{{ 'settings.defaultMinQuantity' | translate }}</span>
             <input

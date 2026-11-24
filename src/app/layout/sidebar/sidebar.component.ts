@@ -129,7 +129,8 @@ export class SidebarComponent {
             { label: 'stock.stockIn', path: '/stock/in' },
             { label: 'stock.stockOut', path: '/stock/out' },
             { label: 'stock.adjustment', path: '/stock/adjustment' },
-            { label: 'buttons.history', path: '/stock/history' }
+            { label: 'buttons.history', path: '/stock/history' },
+            { label: 'reorder.title', path: '/stock/reorder' }
           ]
         },
         { label: 'navigation.expiry', path: '/stock/expiry', icon: 'event_busy', permission: 'stock.manage', badge: true, feature: 'expiry' },

@@ -59,9 +59,11 @@ export interface PosPolicy {
   returnPinAbove: number;
   /** Low-stock threshold for new products that don't set their own (0 = none). */
   defaultMinQuantity: number;
+  /** Deleting a line or clearing the ticket at the till needs a manager's PIN (cashiers). */
+  lineDeletePin: boolean;
 }
 
-export const DEFAULT_POS_POLICY: PosPolicy = { allowNegativeStock: false, blockExpired: true, cashierMaxDiscountPercent: 10, returnPinAbove: 100000, defaultMinQuantity: 0 };
+export const DEFAULT_POS_POLICY: PosPolicy = { allowNegativeStock: false, blockExpired: true, cashierMaxDiscountPercent: 10, returnPinAbove: 100000, defaultMinQuantity: 0, lineDeletePin: false };
 
 export interface FiscalPolicy {
   /** Send receipts to the tax office at all. */

@@ -4,7 +4,7 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { TranslateModule } from '@ngx-translate/core';
 import { toObservable, toSignal } from '@angular/core/rxjs-interop';
-import { switchMap } from 'rxjs';
+import { catchError, of, switchMap } from 'rxjs';
 import { DEFAULT_RANGE_DAYS, daysAgo, endOfDay, startOfDay } from '../core/utils/date-range';
 import { MatCardModule } from '@angular/material/card';
 import { MatButtonModule } from '@angular/material/button';
@@ -15,7 +15,7 @@ import { MatDatepickerModule } from '@angular/material/datepicker';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import type { ChartConfiguration } from 'chart.js';
 import { BaseChartDirective, provideCharts, withDefaultRegisterables } from 'ng2-charts';
-import { Sale, SalesService, saleNetProfit, saleNetTotal } from '../core/services/sales.service';
+import { Sale, SaleReturn, SalesService, saleNetProfit, saleNetTotal } from '../core/services/sales.service';
 import { Debt, DebtService } from '../core/services/debt.service';
 import { TranslationService } from '../core/services/translation.service';
 import { TranslatePipe } from '../core/pipes/translate.pipe';
@@ -98,6 +98,49 @@ export class StatisticsComponent {
     { initialValue: [] as Sale[] }
   );
   debts = toSignal(this.debtService.getDebts(), { initialValue: [] as Debt[] });
+  private returns = toSignal(
+    toObservable(this.range).pipe(switchMap(({ from }) => this.salesService.getReturnsSince(from).pipe(catchError(() => of([] as SaleReturn[]))))),
+    { initialValue: [] as SaleReturn[] }
+  );
+  private periodReturns = computed(() => {
+    const to = this.range().to;
+    return this.returns().filter((r) => !to || !r.createdAt || new Date(r.createdAt) <= to);
+  });
+
+  /** Per cashier: receipts, money taken (net of returns), average receipt, returns made. */
+  cashierReport = computed(() => {
+    const rows = new Map<string, { name: string; receipts: number; revenue: number; discount: number; returns: number; refunded: number }>();
+    const row = (id: string, name?: string) => {
+      let r = rows.get(id);
+      if (!r) rows.set(id, (r = { name: name || '—', receipts: 0, revenue: 0, discount: 0, returns: 0, refunded: 0 }));
+      return r;
+    };
+    for (const s of this.filteredSales()) {
+      const r = row(s.cashierId ?? '', s.cashierName);
+      r.receipts++;
+      r.revenue += saleNetTotal(s);
+      r.discount += (s.discount ?? 0) + s.items.reduce((sum, i) => sum + (i.discount ?? 0), 0);
+    }
+    for (const ret of this.periodReturns()) {
+      const r = row(ret.cashierId ?? '', ret.cashierName);
+      r.returns++;
+      r.refunded += ret.refundAmount ?? 0;
+    }
+    return [...rows.values()].map((r) => ({ ...r, average: r.receipts ? r.revenue / r.receipts : 0 })).sort((a, b) => b.revenue - a.revenue);
+  });
+
+  /** Returns by reason (the list picked in the return dialog; older free-text ones as "other"). */
+  returnReasons = computed(() => {
+    const rows = new Map<string, { code: string; count: number; amount: number }>();
+    for (const ret of this.periodReturns()) {
+      const code = ret.reasonCode || 'other';
+      const r = rows.get(code) ?? { code, count: 0, amount: 0 };
+      r.count++;
+      r.amount += (ret.refundAmount ?? 0) + (ret.debtReduction ?? 0);
+      rows.set(code, r);
+    }
+    return [...rows.values()].sort((a, b) => b.amount - a.amount);
+  });
   customers = toSignal(this.debtService.getCustomers(), { initialValue: [] });
   products = toSignal(this.productService.getProducts(), { initialValue: [] as Product[] });
 

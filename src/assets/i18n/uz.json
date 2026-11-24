@@ -624,7 +624,9 @@
     "returnPinAbove": "Qaytarishda PIN so'rash (summadan katta bo'lsa)",
     "returnPinAboveHint": "Kassir bu summadan katta qaytarish qilsa, menejer PIN-kodi so'raladi. 0 — so'ralmaydi.",
     "defaultMinQuantity": "Standart minimal qoldiq",
-    "defaultMinQuantityHint": "O'z minimal qoldig'i ko'rsatilmagan yangi mahsulotlarga shu qo'yiladi. 0 — qo'yilmaydi."
+    "defaultMinQuantityHint": "O'z minimal qoldig'i ko'rsatilmagan yangi mahsulotlarga shu qo'yiladi. 0 — qo'yilmaydi.",
+    "lineDeletePin": "Qatorni o'chirishda PIN so'rash",
+    "lineDeletePinHint": "Kassir skaner qilingan tovarni o'chirsa yoki savatni tozalasa, menejer PIN-kodi so'raladi (bir chekda bir marta)."
   },
   "statistics": {
     "title": "Statistika",
@@ -656,7 +658,11 @@
     "inventory": "Ombor qoldig'i",
     "netProfit": "Sof foyda",
     "profitMargin": "Foyda marjasi",
-    "profitCaveat": "Faqat ushbu funksiya qo'shilgandan keyingi sotuvlar uchun hisoblanadi"
+    "profitCaveat": "Faqat ushbu funksiya qo'shilgandan keyingi sotuvlar uchun hisoblanadi",
+    "cashiers": "Kassirlar",
+    "returnReasons": "Qaytarish sabablari",
+    "receipts": "Cheklar",
+    "count": "Soni"
   },
   "dashboard": {
     "recentSales": "So'nggi sotuvlar",
@@ -1612,7 +1618,8 @@
     "menuItem": "Tasdiqlash PIN-kodi",
     "discountReason": "Chegirma kassir limitidan katta",
     "approvedBy": "Chegirmani tasdiqlagan",
-    "returnReason": "Qaytarish summasi limitdan katta"
+    "returnReason": "Qaytarish summasi limitdan katta",
+    "lineDeleteReason": "Kassadan qatorni o'chirish"
   },
   "receipt": {
     "cartDiscountShare": "Umumiy chegirma ulushi",
@@ -1624,5 +1631,16 @@
     "title": "Sahifa topilmadi",
     "hint": "Havola noto'g'ri yoki sahifa olib tashlangan.",
     "home": "Bosh sahifaga"
+  },
+  "reorder": {
+    "title": "Buyurtma ro'yxati",
+    "subtitle": "Minimal qoldiqqa yetgan mahsulotlar — oxirgi ta'minotchi bo'yicha",
+    "noSupplier": "Ta'minotchi noma'lum",
+    "copy": "Nusxa olish",
+    "copied": "Ro'yxat nusxalandi — Telegram yoki SMS'ga qo'ying",
+    "min": "Min.",
+    "suggested": "Buyurtma",
+    "empty": "Hammasi yetarli",
+    "emptyHint": "Minimal qoldiqqa yetgan mahsulot yo'q. Mahsulotlarga minimal qoldiq qo'ying yoki sozlamada standartini belgilang."
   }
 }

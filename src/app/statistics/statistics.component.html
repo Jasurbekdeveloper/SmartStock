@@ -259,3 +259,66 @@
     }
   </mat-card>
 </div>
+
+<!-- Cashiers and return reasons for the same period -->
+<div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mt-6">
+  <mat-card class="!p-6">
+    <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-3">{{ 'statistics.cashiers' | translate }}</h3>
+    @if (cashierReport().length > 0) {
+    <div class="overflow-x-auto">
+      <table class="mobile-cards data-table w-full text-sm">
+        <thead>
+          <tr>
+            <th>{{ 'sales.cashier' | translate }}</th>
+            <th class="text-right">{{ 'statistics.receipts' | translate }}</th>
+            <th class="text-right">{{ 'statistics.revenue' | translate }}</th>
+            <th class="text-right">{{ 'dashboard.avgReceiptValue' | translate }}</th>
+            <th class="text-right">{{ 'pos.discount' | translate }}</th>
+            <th class="text-right">{{ 'returns.title' | translate }}</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (c of cashierReport(); track c.name) {
+          <tr>
+            <td [attr.data-label]="'sales.cashier' | translate" class="font-medium">{{ c.name }}</td>
+            <td [attr.data-label]="'statistics.receipts' | translate" class="text-right money">{{ c.receipts }}</td>
+            <td [attr.data-label]="'statistics.revenue' | translate" class="text-right money font-semibold">{{ c.revenue | currencyDisplay:0 }}</td>
+            <td [attr.data-label]="'dashboard.avgReceiptValue' | translate" class="text-right money">{{ c.average | currencyDisplay:0 }}</td>
+            <td [attr.data-label]="'pos.discount' | translate" class="text-right money" [class.text-discount]="c.discount > 0">{{ c.discount | currencyDisplay:0 }}</td>
+            <td [attr.data-label]="'returns.title' | translate" class="text-right money">{{ c.returns }} · {{ c.refunded | currencyDisplay:0 }}</td>
+          </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+    } @else {
+    <p class="text-sm text-muted">{{ 'statistics.noData' | translate }}</p>
+    }
+  </mat-card>
+
+  <mat-card class="!p-6">
+    <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-3">{{ 'statistics.returnReasons' | translate }}</h3>
+    @if (returnReasons().length > 0) {
+    <table class="mobile-cards data-table w-full text-sm">
+      <thead>
+        <tr>
+          <th>{{ 'returns.reason' | translate }}</th>
+          <th class="text-right">{{ 'statistics.count' | translate }}</th>
+          <th class="text-right">{{ 'table.total' | translate }}</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (r of returnReasons(); track r.code) {
+        <tr>
+          <td [attr.data-label]="'returns.reason' | translate">{{ 'returns.reasons.' + r.code | translate }}</td>
+          <td [attr.data-label]="'statistics.count' | translate" class="text-right money">{{ r.count }}</td>
+          <td [attr.data-label]="'table.total' | translate" class="text-right money font-semibold">{{ r.amount | currencyDisplay:0 }}</td>
+        </tr>
+        }
+      </tbody>
+    </table>
+    } @else {
+    <p class="text-sm text-muted">{{ 'statistics.noData' | translate }}</p>
+    }
+  </mat-card>
+</div>

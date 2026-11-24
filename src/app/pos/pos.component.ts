@@ -766,7 +766,31 @@ export class PosComponent implements OnInit {
     return variant ? `${product.name} — ${variant}` : product.name;
   }
 
+  /** Store rule (Settings): a cashier deleting a scanned line needs a manager's PIN —
+   *  once per ticket; roles that may change prices never need it. */
+  private async lineRemovalAllowed(): Promise<boolean> {
+    if (!this.posPolicy().lineDeletePin || this.canEditPrice() || this.discountApprover()) return true;
+    this.dialogOpen.set(true);
+    const result = await firstValueFrom(
+      this.dialog.open(PinDialogComponent, { width: '380px', data: { mode: 'verify', reason: this.translation.translate('pin.lineDeleteReason') } }).afterClosed()
+    );
+    this.dialogOpen.set(false);
+    if (result && result !== true) {
+      this.discountApprover.set(result);
+      return true;
+    }
+    return false;
+  }
+
   removeFromCart(productId: string) {
+    if (this.posPolicy().lineDeletePin && !this.canEditPrice() && !this.discountApprover()) {
+      void this.lineRemovalAllowed().then((ok) => ok && this.removeLine(productId));
+      return;
+    }
+    this.removeLine(productId);
+  }
+
+  private removeLine(productId: string) {
     this.cart.update((cart) => cart.filter((item) => item.productId !== productId));
     if (this.selectedLineId() === productId) {
       const last = this.cart().at(-1);
@@ -1306,8 +1330,9 @@ export class PosComponent implements OnInit {
     return el.tagName === 'INPUT' || el.tagName === 'TEXTAREA' || el.tagName === 'SELECT';
   }
 
-  confirmClearCart() {
+  async confirmClearCart() {
     if (this.cart().length === 0) return;
+    if (!(await this.lineRemovalAllowed())) return;
 
     this.dialogOpen.set(true);
     this.dialog

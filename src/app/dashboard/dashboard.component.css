@@ -81,3 +81,18 @@
   .db-short:hover { border-color: var(--brand); }
 }
 .db-short:active { transform: scale(0.98); }
+
+/* KPI grid: phone — first card full width, then 2 per row; tablet — 3 + 2; desktop — 5. */
+.db-kpis > :first-child { grid-column: span 2; }
+@media (min-width: 768px) and (max-width: 1279px) {
+  .db-kpis > * { grid-column: span 2; }
+  .db-kpis > :nth-child(n + 4) { grid-column: span 3; }
+}
+@media (min-width: 1280px) {
+  .db-kpis > *, .db-kpis > :first-child { grid-column: auto; }
+}
+@media (max-width: 639px) {
+  .db-kpis .stat { padding: 0.8rem; }
+  .db-kpis .stat__value { font-size: 1.15rem; }
+  .db-kpis .stat__icon { display: none; }
+}

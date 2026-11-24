@@ -95,11 +95,10 @@
     @if (countedCash() !== null) {
     <div
       class="p-3 rounded-xl mb-4 font-semibold flex justify-between"
-      [class]="variance() >= 0
-        ? 'tone-green'
-        : 'tone-red'"
+      [class]="variance() === 0 ? 'tone-gray' : variance() > 0 ? 'tone-blue' : 'tone-red'"
     >
-      <span>{{ 'shifts.variance' | translate }} ({{ (variance() >= 0 ? 'shifts.variancePositive' : 'shifts.varianceNegative') | translate }}):</span>
+      <!-- No difference is neutral; a surplus is not "good" either — it is money unaccounted for. -->
+      <span>{{ 'shifts.variance' | translate }}@if (variance() !== 0) { ({{ (variance() > 0 ? 'shifts.variancePositive' : 'shifts.varianceNegative') | translate }})}:</span>
       <span>{{ variance() | currencyDisplay }}</span>
     </div>
     }

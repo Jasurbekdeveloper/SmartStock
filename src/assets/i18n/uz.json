@@ -1619,5 +1619,10 @@
     "linePaid": "To'langan",
     "returned": "Qaytarildi",
     "netTotal": "Sof jami"
+  },
+  "notFound": {
+    "title": "Sahifa topilmadi",
+    "hint": "Havola noto'g'ri yoki sahifa olib tashlangan.",
+    "home": "Bosh sahifaga"
   }
 }

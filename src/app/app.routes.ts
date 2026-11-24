@@ -197,7 +197,9 @@ export const routes: Routes = [
           import('./settings/pages/subscription/subscription-page.component').then((m) => m.SubscriptionPageComponent),
         canActivate: [permissionGuard('subscription.manage')]
       },
-      { path: 'audit-log', loadComponent: () => import('./audit-log/pages/audit-log-list/audit-log-list.component').then((m) => m.AuditLogListComponent), canActivate: [permissionGuard('auditLog.view')] }
+      { path: 'audit-log', loadComponent: () => import('./audit-log/pages/audit-log-list/audit-log-list.component').then((m) => m.AuditLogListComponent), canActivate: [permissionGuard('auditLog.view')] },
+      // A link to a page that doesn't exist: a 404 inside the app, not a silent jump to the dashboard.
+      { path: '**', loadComponent: () => import('./shared/pages/not-found/not-found.component').then((m) => m.NotFoundComponent) }
     ]
   },
   { path: '**', redirectTo: '/dashboard' }

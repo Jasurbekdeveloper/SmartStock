@@ -12,7 +12,8 @@
   </div>
 
   <!-- KPI row -->
-  <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-5 gap-4">
+  <!-- Phones: 2 columns (the first card spans both); tablets 3+2; desktop 5 in a row. -->
+  <div class="grid grid-cols-2 md:grid-cols-6 xl:grid-cols-5 gap-3 sm:gap-4 db-kpis">
     @for (stat of stats(); track stat.label; let first = $first) {
     <div class="stat animate-fade-up" [class.db-hero]="first">
       <div class="flex items-start justify-between gap-3">
@@ -23,7 +24,9 @@
             <mat-icon class="!w-4 !h-4 !text-base opacity-60 cursor-help" [matTooltip]="stat.caveat | translate">info</mat-icon>
             }
           </p>
-          <p class="stat__value">{{ stat.value }}</p>
+          <p class="stat__value" [title]="stat.value">
+            @if (stat.short) { <span class="sm:hidden">{{ stat.short }}</span><span class="hidden sm:inline">{{ stat.value }}</span> } @else { {{ stat.value }} }
+          </p>
           @if (stat.hint) {
           <p class="stat__foot">
             <span class="font-semibold" [class.db-up]="stat.hint.startsWith('▲')" [class.db-down]="!stat.hint.startsWith('▲')">{{ stat.hint }}</span>

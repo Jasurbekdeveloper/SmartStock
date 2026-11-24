@@ -32,6 +32,8 @@ interface MenuGroup {
   items: MenuItem[];
 }
 
+const SEEN_KEY = 'nav.seenNew';
+
 @Component({
   selector: 'app-sidebar',
   standalone: true,
@@ -50,6 +52,29 @@ export class SidebarComponent {
   /** Connection indicator — the POS keeps working offline (Firestore cache), this
    *  just tells the cashier that sales are queued rather than synced. */
   online = signal(typeof navigator === 'undefined' ? true : navigator.onLine);
+
+  /** "YANGI" badges go away once the page has been opened on this device. */
+  private seen = signal<Set<string>>(SidebarComponent.readSeen());
+  showNew(item: { path?: string; badge?: boolean }): boolean {
+    return !!item.badge && !!item.path && !this.seen().has(item.path);
+  }
+  markSeen(path: string | undefined) {
+    if (!path || this.seen().has(path)) return;
+    const next = new Set(this.seen()).add(path);
+    this.seen.set(next);
+    try {
+      localStorage.setItem(SEEN_KEY, JSON.stringify([...next]));
+    } catch {
+      /* storage unavailable */
+    }
+  }
+  private static readSeen(): Set<string> {
+    try {
+      return new Set(JSON.parse(localStorage.getItem(SEEN_KEY) ?? '[]') as string[]);
+    } catch {
+      return new Set();
+    }
+  }
 
   private url = toSignal(
     this.router.events.pipe(

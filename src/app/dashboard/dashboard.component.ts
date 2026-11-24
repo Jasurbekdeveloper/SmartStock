@@ -17,7 +17,7 @@ import { ToastService } from '../core/services/toast.service';
 import { TranslatePipe } from '../core/pipes/translate.pipe';
 import { SumPipe } from '../core/pipes/sum.pipe';
 import { CurrencyDisplayPipe } from '../core/pipes/currency-display.pipe';
-import { formatNumber } from '../core/utils/format-number';
+import { formatCompact, formatNumber } from '../core/utils/format-number';
 import { daysAgo } from '../core/utils/date-range';
 import { expiryAttention } from '../core/utils/batches';
 import { BatchService } from '../core/services/batch.service';
@@ -35,6 +35,8 @@ import {
 interface StatCard {
   label: string;
   value: string;
+  /** Same value, shortened for phones ("629,7 mln so'm"). */
+  short?: string;
   icon: string;
   /** Full literal Tailwind classes (dynamically built class names get purged). */
   tone: string;
@@ -197,6 +199,7 @@ export class DashboardComponent implements OnInit {
   stats = computed<StatCard[]>(() => {
     const symbol = this.settingsService.currencySymbol();
     const money = (v: number) => `${formatNumber(v, 0)} ${symbol}`;
+    const short = (v: number) => `${formatCompact(v)} ${symbol}`;
     const yesterday = this.yesterdayRevenue();
     const change = yesterday > 0 ? ((this.todayRevenue() - yesterday) / yesterday) * 100 : null;
     const changeHint = change === null ? undefined : `${change >= 0 ? '▲' : '▼'} ${formatNumber(Math.abs(change), 1)}%`;
@@ -205,6 +208,7 @@ export class DashboardComponent implements OnInit {
       {
         label: 'dashboard.todayRevenue',
         value: money(this.todayRevenue()),
+        short: short(this.todayRevenue()),
         icon: 'payments',
         tone: 'tone-brand',
         hint: changeHint
@@ -218,12 +222,14 @@ export class DashboardComponent implements OnInit {
       {
         label: 'dashboard.avgReceiptValue',
         value: money(this.avgReceiptValue()),
+        short: short(this.avgReceiptValue()),
         icon: 'shopping_basket',
         tone: 'tone-gray'
       },
       {
         label: 'dashboard.todayNetProfit',
         value: money(this.todayNetProfit()),
+        short: short(this.todayNetProfit()),
         icon: 'savings',
         tone: 'tone-green',
         caveat: 'dashboard.profitCaveat'
@@ -231,6 +237,7 @@ export class DashboardComponent implements OnInit {
       {
         label: 'dashboard.outstandingDebt',
         value: money(this.outstandingDebt()),
+        short: short(this.outstandingDebt()),
         icon: 'account_balance_wallet',
         tone: 'tone-amber'
       }

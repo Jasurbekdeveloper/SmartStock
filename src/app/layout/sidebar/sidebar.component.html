@@ -46,10 +46,10 @@
       </div>
       }
       } @else {
-      <a [routerLink]="item.path" routerLinkActive="side__item--active" [routerLinkActiveOptions]="{ exact: item.exact ?? false }" (click)="onNavigate()" class="side__item">
+      <a [routerLink]="item.path" routerLinkActive="side__item--active" [routerLinkActiveOptions]="{ exact: item.exact ?? false }" (click)="markSeen(item.path); onNavigate()" class="side__item">
         <mat-icon>{{ item.icon }}</mat-icon>
         <span class="flex-1">{{ item.label | translate }}</span>
-        @if (item.badge) {
+        @if (showNew(item)) {
         <span class="side__new">{{ 'common.new' | translate }}</span>
         }
       </a>

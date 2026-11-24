@@ -1619,5 +1619,10 @@
     "linePaid": "Paid",
     "returned": "Returned",
     "netTotal": "Net total"
+  },
+  "notFound": {
+    "title": "Page not found",
+    "hint": "The link is wrong or the page was removed.",
+    "home": "Go to dashboard"
   }
 }

@@ -35,6 +35,9 @@
         <mat-button-toggle value="card">{{ 'pos.card' | translate }}</mat-button-toggle>
         <mat-button-toggle value="mixed">{{ 'pos.mixed' | translate }}</mat-button-toggle>
         <mat-button-toggle value="debt">{{ 'pos.debit' | translate }}</mat-button-toggle>
+        @if (fiscalOn()) {
+        <mat-button-toggle value="noFiscal">{{ 'fiscal.saleNotSent' | translate }}</mat-button-toggle>
+        }
       </mat-button-toggle-group>
 
       <button mat-button (click)="clearFilters()">
@@ -43,6 +46,13 @@
       </button>
     </div>
   </mat-card>
+
+  @if (unsentCount() > 0 && paymentFilter() !== 'noFiscal') {
+  <button type="button" class="w-full mb-3 flex items-center gap-2 rounded-lg px-4 py-3 text-left text-sm bg-[var(--warning-soft)] text-[var(--warning)]" (click)="onPaymentFilterChange('noFiscal')">
+    <mat-icon>warning</mat-icon>
+    <span>{{ 'fiscal.unsentBanner' | translate }}: <b>{{ unsentCount() }}</b></span>
+  </button>
+  }
 
   <mat-card class="!p-0 overflow-hidden">
     <div class="overflow-x-auto">

@@ -1,4 +1,8 @@
-import { Component, computed, inject } from '@angular/core';
+import { roundMoney } from '../../../core/utils/pos-math';
+import { PinDialogComponent } from '../../../shared/components/pin-dialog/pin-dialog.component';
+import { Approver } from '../../../core/services/approval-pin.service';
+import { roleCan } from '../../../core/auth/permissions';
+import { Component, computed, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ActivatedRoute, RouterModule } from '@angular/router';
 import { toSignal } from '@angular/core/rxjs-interop';
@@ -71,6 +75,58 @@ export class SaleDetailComponent {
     return [...soldByProduct].some(([id, qty]) => qty > (returned.get(id) ?? 0));
   });
 
+  /** Fiscal is on at this till and this cash/card sale (no debt, no returns yet) never
+   *  got a receipt — it can be sent now. */
+  canSendFiscal = computed(() => {
+    const sale = this.sale();
+    return !!sale && !sale.fiscal && this.fiscal.enabled() && !(sale.debtAmount ?? 0) && this.returns().length === 0;
+  });
+  sendingFiscal = signal(false);
+
+  /** Sends the receipt of a sale that was saved without one (fiscal was off or the
+   *  agent was down), with the same lines and payment split. */
+  async sendFiscal() {
+    const sale = this.sale();
+    if (!sale || !this.canSendFiscal() || this.sendingFiscal()) return;
+    this.sendingFiscal.set(true);
+    try {
+      const products = new Map((await firstValueFrom(this.productService.getProducts())).map((p) => [p.id, p]));
+      const lineSum = sale.items.reduce((s, item) => s + item.total, 0);
+      const ratio = lineSum > 0 ? sale.total / lineSum : 0;
+      const lines: FiscalLineInput[] = sale.items.map((item) => {
+        const product = products.get(item.productId);
+        const paid = roundMoney(item.finalTotal ?? item.total * ratio);
+        return {
+          productId: item.productId,
+          name: item.productName,
+          barcode: product?.barcode,
+          mxikCode: product?.mxikCode,
+          packageCode: product?.packageCode,
+          unit: item.unit,
+          quantity: item.quantity,
+          paid,
+          discount: Math.max(0, roundMoney(item.price * item.quantity - paid)),
+          markingCodes: item.markingCodes
+        };
+      });
+      const problems = fiscalProblems(lines);
+      if (problems.length) throw new Error(`${problems[0].name}: ${this.translation.translate(problems[0].key)}`);
+      const receipt = await this.fiscal.sale({
+        code: sale.receiptNo ?? sale.id,
+        lines: toFiscalLines(lines, this.settingsService.vatRate()),
+        payment: { cardTiyin: toTiyin(saleCardIn(sale)) },
+        cashierName: sale.cashierName
+      });
+      await firstValueFrom(this.salesService.attachFiscal(sale.id, receipt));
+      this.toast.success(this.translation.translate('fiscal.saleSentNow'));
+    } catch (err) {
+      console.error('Fiscal resend error:', err);
+      this.toast.error(`${this.translation.translate('fiscal.saleFailed')}: ${fiscalErrorText(err as Error, (k) => this.translation.translate(k))}`);
+    } finally {
+      this.sendingFiscal.set(false);
+    }
+  }
+
   customerName(customerId: string): string {
     return this.customers().find((c) => c.id === customerId)?.name ?? customerId;
   }
@@ -112,9 +168,29 @@ export class SaleDetailComponent {
     this.dialog
       .open(ReturnDialogComponent, { width: '560px', maxWidth: '96vw', data })
       .afterClosed()
-      .subscribe((result: ReturnDialogResult | undefined) => {
-        if (result) this.saveReturn(result);
+      .subscribe(async (result: ReturnDialogResult | undefined) => {
+        if (!result) return;
+        const approvedBy = await this.returnApproval(result);
+        if (approvedBy === false) return;
+        this.saveReturn(result, approvedBy ?? undefined);
       });
+  }
+
+  /**
+   * Big returns by a role without price override need a manager's PIN (Settings →
+   * till rules). Resolves with the approver, `null` when no approval is needed, or
+   * `false` when it was needed and not given.
+   */
+  private async returnApproval(result: ReturnDialogResult): Promise<Approver | null | false> {
+    const limit = this.settingsService.posPolicy().returnPinAbove;
+    const value = result.refundAmount + (result.debtReduction ?? 0);
+    if (!limit || value <= limit || roleCan(this.currentUser()?.role, 'pos.priceOverride')) return null;
+    const approver = await firstValueFrom(
+      this.dialog
+        .open(PinDialogComponent, { width: '380px', data: { mode: 'verify', reason: this.translation.translate('pin.returnReason') } })
+        .afterClosed()
+    );
+    return approver && approver !== true ? (approver as Approver) : false;
   }
 
   /**
@@ -159,7 +235,7 @@ export class SaleDetailComponent {
     });
   }
 
-  private async saveReturn(result: ReturnDialogResult) {
+  private async saveReturn(result: ReturnDialogResult, approvedBy?: Approver) {
     const sale = this.sale();
     const user = this.currentUser();
     if (!sale) return;
@@ -191,7 +267,11 @@ export class SaleDetailComponent {
         items: result.items,
         refundAmount: result.refundAmount,
         refundMethod: result.refundMethod,
-        ...(result.reason ? { reason: result.reason } : {}),
+        ...(result.reason || result.reasonCode
+          ? { reason: [result.reasonCode ? this.translation.translate('returns.reasons.' + result.reasonCode) : '', result.reason].filter(Boolean).join(': ') }
+          : {}),
+        ...(result.reasonCode ? { reasonCode: result.reasonCode } : {}),
+        ...(approvedBy ? { approvedBy: { uid: approvedBy.uid, name: approvedBy.name } } : {}),
         ...(shift ? { shiftId: shift.id } : {}),
         ...(user ? { cashierId: user.uid, cashierName: user.displayName } : {}),
         ...(fiscal ? { fiscal } : {}),

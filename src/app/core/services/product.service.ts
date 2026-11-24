@@ -1,7 +1,8 @@
+import { AuditLogService } from './audit-log.service';
 import type { AltUnit } from '../utils/alt-units-parser.util';
 import { Injectable, inject } from '@angular/core';
-import { Observable, from } from 'rxjs';
-import { map } from 'rxjs/operators';
+import { Observable, firstValueFrom, from } from 'rxjs';
+import { map, switchMap } from 'rxjs/operators';
 import {
   collection,
   deleteDoc,
@@ -89,6 +90,7 @@ export interface Product {
 export class ProductService {
   private firestore = inject(FIRESTORE);
   private authService = inject(AuthService);
+  private auditLog = inject(AuditLogService);
   private tenantService = inject(TenantService);
 
   getProducts(): Observable<Product[]> {
@@ -126,9 +128,38 @@ export class ProductService {
     }
   }
 
+  /**
+   * A barcode or SKU belongs to one product only: a scan must never find two. Checked
+   * against the catalogue and within the new products themselves (every entry path —
+   * form, quick entry, import — goes through addProducts / updateProduct).
+   * Throws `DUPLICATE_CODE:<code>`.
+   */
+  private async assertUniqueCodes(items: { id?: string; barcode?: string | null; sku?: string | null }[]): Promise<void> {
+    const existing = await firstValueFrom(this.getProducts());
+    const owner = new Map<string, string>();
+    for (const p of existing) {
+      for (const code of [p.barcode, p.sku]) {
+        const c = code?.trim().toLowerCase();
+        if (c) owner.set(c, p.id);
+      }
+    }
+    const seen = new Map<string, number>();
+    items.forEach((item, index) => {
+      const own = new Set([item.barcode, item.sku].map((c) => c?.trim().toLowerCase()).filter((c): c is string => !!c));
+      for (const c of own) {
+        const taken = owner.get(c);
+        if (taken && taken !== item.id) throw new Error(`DUPLICATE_CODE:${c}`);
+        const other = seen.get(c);
+        if (other !== undefined && other !== index) throw new Error(`DUPLICATE_CODE:${c}`);
+        seen.set(c, index);
+      }
+    });
+  }
+
   private async addProductsAsync(products: Omit<Product, 'id'>[], initialBatches?: (NewBatchInput | undefined)[]): Promise<string[]> {
     const tenantId = requireTenantId(this.authService);
     await this.assertProductLimit(tenantId, products.length);
+    await this.assertUniqueCodes(products);
     const ids: string[] = [];
     // ≤ 2 writes per product (product + first batch), so 200 products stay under 500.
     for (let start = 0; start < products.length; start += 200) {
@@ -146,6 +177,16 @@ export class ProductService {
           if (data[key] === undefined) delete data[key];
         }
         batch.set(productRef, data);
+        // A single product gets its own audit entry; bulk imports log one summary elsewhere.
+        if (products.length === 1) {
+          this.auditLog.logInBatch(batch, {
+            action: 'product_created',
+            entityType: 'product',
+            entityId: productRef.id,
+            entityName: product.name,
+            after: { price: product.price, cost: product.cost, quantity: product.quantity, barcode: product.barcode || null }
+          });
+        }
         const first = initialBatches?.[start + offset];
         if (first && first.quantity > 0) {
           batch.set(doc(collection(this.firestore, 'stockBatches')), batchDocData(productRef.id, first, tenantId));
@@ -157,6 +198,15 @@ export class ProductService {
   }
 
   updateProduct(id: string, product: Partial<Product>): Observable<void> {
+    if (product.barcode !== undefined || product.sku !== undefined) {
+      return from(this.assertUniqueCodes([{ id, barcode: product.barcode, sku: product.sku }])).pipe(
+        switchMap(() => this.writeProductUpdate(id, product))
+      );
+    }
+    return this.writeProductUpdate(id, product);
+  }
+
+  private writeProductUpdate(id: string, product: Partial<Product>): Observable<void> {
     // Here an explicit `undefined` (e.g. clearing altUnits in the edit form) means
     // "remove this field" — convert it to Firestore's deleteField() sentinel so the
     // old value actually gets cleared instead of being silently skipped.

@@ -21,8 +21,21 @@ function dialog(needsFiscalQr: boolean) {
   });
   const component = TestBed.runInInjectionContext(() => new ReturnDialogComponent());
   component.setQty(0, 1);
+  component.reasonCode.set('defect');
   return { component, close };
 }
+
+describe('ReturnDialogComponent reason', () => {
+  it('needs a reason, and a written one for "other"', () => {
+    const { component } = dialog(false);
+    component.reasonCode.set(null);
+    expect(component.canSubmit()).toBe(false);
+    component.reasonCode.set('other');
+    expect(component.canSubmit()).toBe(false);
+    component.reason.set('Qadoq ochilgan');
+    expect(component.canSubmit()).toBe(true);
+  });
+});
 
 describe('ReturnDialogComponent fiscal QR', () => {
   it('waits for the QR code of the paper receipt when the refund is fiscal', () => {
@@ -69,6 +82,7 @@ describe('ReturnDialogComponent debt sale', () => {
     });
     const component = TestBed.runInInjectionContext(() => new ReturnDialogComponent());
     component.setQty(0, 1);
+    component.reasonCode.set('defect');
     return { component, close };
   }
 

@@ -1,3 +1,4 @@
+import { FiscalService } from '../../../core/services/fiscal.service';
 import { Component, computed, inject, signal } from '@angular/core';
 import { toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { catchError, of, switchMap } from 'rxjs';
@@ -21,7 +22,7 @@ import { createPagination } from '../../../core/utils/pagination';
 import { normalizeForSearch } from '../../../core/utils/uzbek-transliteration';
 import { DEFAULT_RANGE_DAYS, daysAgo, endOfDay, startOfDay } from '../../../core/utils/date-range';
 
-type PaymentFilter = 'all' | 'cash' | 'card' | 'mixed' | 'debt';
+type PaymentFilter = 'all' | 'cash' | 'card' | 'mixed' | 'debt' | 'noFiscal';
 
 @Component({
   selector: 'app-sales-history',
@@ -83,7 +84,9 @@ export class SalesHistoryComponent {
     const end = this.endDate();
 
     return this.sales().filter((sale) => {
-      if (method === 'debt' ? !((sale.debtAmount ?? 0) > 0) : method !== 'all' && sale.paymentMethod !== method) return false;
+      if (method === 'noFiscal') {
+        if (sale.fiscal) return false;
+      } else if (method === 'debt' ? !((sale.debtAmount ?? 0) > 0) : method !== 'all' && sale.paymentMethod !== method) return false;
 
       const saleDate = new Date(sale.createdAt);
       if (start && saleDate < start) return false;
@@ -108,6 +111,10 @@ export class SalesHistoryComponent {
   });
 
   pagination = createPagination(this.filteredSales);
+
+  /** Fiscal receipts are on at this till: unsent sales get a warning and a filter. */
+  fiscalOn = inject(FiscalService).enabled;
+  unsentCount = computed(() => (this.fiscalOn() ? this.sales().filter((s) => !s.fiscal).length : 0));
 
   clearFilters() {
     this.searchQuery.set('');

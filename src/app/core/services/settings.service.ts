@@ -54,9 +54,12 @@ export interface PosPolicy {
   blockExpired: boolean;
   /** Largest discount (% of the ticket) a role without price override may give. */
   cashierMaxDiscountPercent: number;
+  /** A return worth more than this (so'm) by a role without price override needs a
+   *  manager's PIN. 0 = never. */
+  returnPinAbove: number;
 }
 
-export const DEFAULT_POS_POLICY: PosPolicy = { allowNegativeStock: false, blockExpired: true, cashierMaxDiscountPercent: 10 };
+export const DEFAULT_POS_POLICY: PosPolicy = { allowNegativeStock: false, blockExpired: true, cashierMaxDiscountPercent: 10, returnPinAbove: 100000 };
 
 export interface FiscalPolicy {
   /** Send receipts to the tax office at all. */

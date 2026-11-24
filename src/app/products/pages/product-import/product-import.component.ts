@@ -1,3 +1,4 @@
+import { productSaveError } from '../../../core/utils/product-save-error';
 import { Component, computed, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterModule, Router } from '@angular/router';
@@ -301,7 +302,8 @@ export class ProductImportComponent {
           } catch (err) {
             console.error('Product import row failed:', c.row.parsed.rowNumber, err);
             failed++;
-            failures.push(`${c.row.parsed.rowNumber}: ${c.row.parsed.name || c.row.parsed.barcode}`);
+            const { code } = productSaveError(err);
+            failures.push(`${c.row.parsed.rowNumber}: ${c.row.parsed.name || c.row.parsed.barcode}${code ? ` — ${code}` : ''}`);
           }
         }
       }

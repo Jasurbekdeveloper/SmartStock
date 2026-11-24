@@ -329,6 +329,13 @@ export class StockService {
     }
     total = roundMoney(total);
     const paidNow = roundMoney(Math.min(Math.max(0, input.paidNow), total));
+    this.auditLogService.logInBatch(wb, {
+      action: 'stock_receive',
+      entityType: 'supplier',
+      entityId: input.supplierId ?? 'none',
+      entityName: input.supplierName || undefined,
+      after: stripUndefined({ lines: input.lines.length, total, paidNow, invoiceNo: input.invoiceNo?.trim() || undefined })
+    });
 
     if (input.supplierId) {
       this.supplierService.addPurchaseToWrite(wb, {
@@ -394,17 +401,15 @@ export class StockService {
       ...productUpdates
     });
 
-    // Inventory counts (not routine in/out) are the "sensitive" stock action worth
-    // auditing — log it in the SAME batch so it commits atomically with the entry.
-    if (entry.type === 'adjustment') {
-      this.auditLogService.logInBatch(batch, {
-        action: 'stock_adjustment',
-        entityType: 'product',
-        entityId: entry.productId,
-        before: { quantity: entry.previousQuantity },
-        after: { quantity: entry.newQuantity }
-      });
-    }
+    // Every stock movement is in the audit log, in the SAME batch so it commits
+    // atomically with the entry (the list shows the product's name from its id).
+    this.auditLogService.logInBatch(batch, {
+      action: entry.type === 'adjustment' ? 'stock_adjustment' : entry.type === 'in' ? 'stock_in' : 'stock_out',
+      entityType: 'product',
+      entityId: entry.productId,
+      before: { quantity: entry.previousQuantity },
+      after: stripUndefined({ quantity: entry.newQuantity, reason: entry.reason, lossValue: entry.lossValue })
+    });
 
     return from(commitOrQueue(batch));
   }

@@ -1,3 +1,4 @@
+import { RETURN_REASONS, ReturnReasonCode } from '../../../core/utils/return-reasons';
 import { Component, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { MatDialogModule, MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';
@@ -30,6 +31,8 @@ export interface ReturnDialogResult {
   refundAmount: number;
   refundMethod: 'cash' | 'card';
   reason?: string;
+  /** One of RETURN_REASONS (the free-text `reason` adds detail). */
+  reasonCode?: ReturnReasonCode;
   originalQrCodeUrl?: string;
   /** Set when part of the goods' value comes off the sale's debt. */
   debtId?: string;
@@ -126,8 +129,24 @@ interface ReturnRow {
         }
       }
 
-      <mat-form-field appearance="outline" class="w-full mt-4" subscriptSizing="dynamic">
-        <mat-label>{{ 'returns.reason' | translate }}</mat-label>
+      <p class="mt-4 mb-1 text-sm font-medium">{{ 'returns.reason' | translate }} <span class="text-red-600">*</span></p>
+      <div class="flex flex-wrap gap-2" role="radiogroup">
+        @for (code of reasons; track code) {
+          <button
+            type="button"
+            role="radio"
+            [attr.aria-checked]="reasonCode() === code"
+            class="px-3 py-1.5 rounded-full border text-sm min-h-[36px]"
+            [class.border-brand-600]="reasonCode() === code"
+            [class.bg-brand-50]="reasonCode() === code"
+            [class.text-brand-800]="reasonCode() === code"
+            [class.border-gray-300]="reasonCode() !== code"
+            (click)="reasonCode.set(code)"
+          >{{ 'returns.reasons.' + code | translate }}</button>
+        }
+      </div>
+      <mat-form-field appearance="outline" class="w-full mt-2" subscriptSizing="dynamic">
+        <mat-label>{{ (reasonCode() === 'other' ? 'returns.reasonDetailRequired' : 'returns.reasonDetail') | translate }}</mat-label>
         <input matInput [ngModel]="reason()" (ngModelChange)="reason.set($event)" />
       </mat-form-field>
 
@@ -173,6 +192,10 @@ export class ReturnDialogComponent {
   qty = signal<number[]>(this.rows.map(() => 0));
   refundMethod = signal<'cash' | 'card'>(this.data.sale.paymentMethod === 'card' ? 'card' : 'cash');
   reason = signal('');
+  readonly reasons = RETURN_REASONS;
+  reasonCode = signal<ReturnReasonCode | null>(null);
+  /** A reason is required: picked from the list, and written out for "other". */
+  reasonOk = computed(() => !!this.reasonCode() && (this.reasonCode() !== 'other' || !!this.reason().trim()));
   fiscalQr = signal('');
   fiscalQrValid = computed(() => isFiscalQrUrl(this.fiscalQr()));
   /** The sale's debt is known, so returned goods can come off it. */
@@ -211,6 +234,7 @@ export class ReturnDialogComponent {
   canSubmit = computed(() => {
     const s = this.split();
     if (s.refund <= 0 && s.debtReduction <= 0) return false;
+    if (!this.reasonOk()) return false;
     return !this.data.needsFiscalQr || s.refund <= 0 || this.fiscalQrValid();
   });
 
@@ -269,6 +293,7 @@ export class ReturnDialogComponent {
       refundAmount: s.refund,
       refundMethod: this.refundMethod(),
       reason: this.reason().trim() || undefined,
+      reasonCode: this.reasonCode() ?? undefined,
       ...(this.data.needsFiscalQr && s.refund > 0 ? { originalQrCodeUrl: this.fiscalQr().trim() } : {}),
       ...(s.debtReduction > 0 && this.data.debt ? { debtId: this.data.debt.id, debtReduction: s.debtReduction } : {})
     });

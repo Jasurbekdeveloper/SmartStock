@@ -63,7 +63,7 @@
           <td class="px-4 py-3 text-gray-900 dark:text-white">{{ entry.userName || entry.userId }}</td>
           <td class="px-4 py-3 text-gray-900 dark:text-white">{{ actionLabelKey(entry.action) | translate }}</td>
           <td class="px-4 py-3 text-gray-900 dark:text-white">
-            {{ 'auditLog.entityType.' + entry.entityType | translate }} — {{ entry.entityId }}
+            {{ 'auditLog.entityType.' + entry.entityType | translate }} — <span [title]="entry.entityId">{{ entityLabel(entry) }}</span>
           </td>
           <td class="px-4 py-3 text-right">
             <mat-icon>{{ isExpanded(entry.id) ? 'expand_less' : 'expand_more' }}</mat-icon>

@@ -327,6 +327,13 @@ service cloud.firestore {
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['refundedAmount', 'debtReturned'])
         && request.resource.data.get('refundedAmount', 0) + request.resource.data.get('debtReturned', 0)
              <= resource.data.total + 1;
+      // A sale saved without a tax receipt gets one attached later (sale page →
+      // "Soliqqa yuborish"), once: only when it has none yet.
+      allow update: if canWrite(resource.data.tenantId)
+        && request.resource.data.tenantId == resource.data.tenantId
+        && !('fiscal' in resource.data)
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['fiscal', 'fiscalSkipped'])
+        && request.resource.data.fiscal is map;
       allow delete: if false;
     }
 

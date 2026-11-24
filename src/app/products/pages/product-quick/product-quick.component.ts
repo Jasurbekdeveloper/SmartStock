@@ -1,3 +1,4 @@
+import { productSaveErrorText } from '../../../core/utils/product-save-error';
 import { Component, ElementRef, computed, inject, signal, viewChild } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -267,9 +268,7 @@ export class ProductQuickComponent {
       this.reset();
     } catch (err) {
       console.error('Quick entry save error:', err);
-      this.toast.error(
-        this.translation.translate((err as Error)?.message === 'PRODUCT_LIMIT_REACHED' ? 'subscription.productLimitReached' : 'messages.error')
-      );
+      this.toast.error(productSaveErrorText(err, (k) => this.translation.translate(k)));
     } finally {
       this.saving.set(false);
     }

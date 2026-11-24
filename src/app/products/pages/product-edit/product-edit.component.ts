@@ -1,3 +1,4 @@
+import { productSaveErrorText } from '../../../core/utils/product-save-error';
 import { ChangeDetectorRef, Component, OnDestroy, OnInit, computed, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -383,7 +384,7 @@ export class ProductEditComponent implements OnInit, OnDestroy {
       await this.router.navigate(['/products/list']);
     } catch (err) {
       console.error('Update product error:', err);
-      this.errorKey.set('messages.error');
+      this.errorKey.set(productSaveErrorText(err, (k) => this.translation.translate(k)));
       this.submitting.set(false);
     }
   }

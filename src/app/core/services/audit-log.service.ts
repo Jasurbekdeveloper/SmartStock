@@ -21,6 +21,9 @@ export interface AuditLogEntry {
   action: string;
   entityType: string;
   entityId: string;
+  /** Readable name of the entity (product name, receipt number) — the list shows it
+   *  instead of the bare id. Missing on entries written before it existed. */
+  entityName?: string;
   before?: unknown;
   after?: unknown;
   createdAt?: Date;

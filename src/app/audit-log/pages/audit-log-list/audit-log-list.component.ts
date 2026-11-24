@@ -1,3 +1,5 @@
+import { map } from 'rxjs';
+import { ProductService } from '../../../core/services/product.service';
 import { Component, computed, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -19,6 +21,12 @@ import { createPagination } from '../../../core/utils/pagination';
 /** Every `action` value written by the call sites wired up in this feature —
  *  keeps the filter dropdown and the `auditLog.action*` i18n keys in sync. */
 const KNOWN_ACTIONS = [
+  'sale_created',
+  'sale_returned',
+  'product_created',
+  'stock_in',
+  'stock_out',
+  'stock_receive',
   'stock_adjustment',
   'product_update',
   'product_delete',
@@ -28,7 +36,7 @@ const KNOWN_ACTIONS = [
   'stock_write_off',
   'batch_expiry_changed'
 ] as const;
-const KNOWN_ENTITY_TYPES = ['product', 'user'] as const;
+const KNOWN_ENTITY_TYPES = ['sale', 'product', 'supplier', 'user'] as const;
 
 interface DiffRow {
   key: string;
@@ -64,6 +72,15 @@ export class AuditLogListComponent {
   readonly entityTypes = KNOWN_ENTITY_TYPES;
 
   entries = toSignal(this.auditLogService.getAuditLog(), { initialValue: [] });
+  private productNames = toSignal(inject(ProductService).getProducts().pipe(map((list) => new Map(list.map((p) => [p.id, p.name])))), {
+    initialValue: new Map<string, string>()
+  });
+
+  /** A name instead of the bare id: stored with the entry, else the product's current
+   *  name; the id stays visible as a tooltip. */
+  entityLabel(entry: AuditLogEntry): string {
+    return entry.entityName || (entry.entityType === 'product' ? this.productNames().get(entry.entityId) : undefined) || entry.entityId;
+  }
 
   entityTypeFilter = signal<string>('');
   actionFilter = signal<string>('');

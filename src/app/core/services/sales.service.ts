@@ -1,3 +1,4 @@
+import { AuditLogService } from './audit-log.service';
 import { Injectable, inject } from '@angular/core';
 import { Observable, from } from 'rxjs';
 import {
@@ -12,6 +13,7 @@ import {
   query,
   serverTimestamp,
   startAt,
+  updateDoc,
   where,
   writeBatch
 } from 'firebase/firestore';
@@ -132,11 +134,15 @@ export interface SaleReturn {
   refundAmount: number;
   refundMethod: 'cash' | 'card';
   reason?: string;
+  /** Picked from RETURN_REASONS (returns made before the list have only `reason`). */
+  reasonCode?: string;
   shiftId?: string;
   cashierId?: string;
   cashierName?: string;
   /** Fiscal refund receipt from the virtual cash register. */
   fiscal?: FiscalReceipt;
+  /** Manager who approved this return with their PIN (cashier returns). */
+  approvedBy?: { uid: string; name: string };
   /** Debt of this sale that the returned goods paid off (no money changed hands for it). */
   debtId?: string;
   debtReduction?: number;
@@ -180,6 +186,7 @@ const OFFLINE_COMMIT_GRACE_MS = 4000;
 export class SalesService {
   private firestore = inject(FIRESTORE);
   private authService = inject(AuthService);
+  private auditLog = inject(AuditLogService);
 
   /**
    * Sales from `from` up to `to` (or now), newest first. There is deliberately no
@@ -227,6 +234,11 @@ export class SalesService {
 
 
   /** Single-field filter only, so no composite index is needed. */
+  /** A sale saved without a fiscal receipt that was sent to the tax office later. */
+  attachFiscal(saleId: string, fiscal: Sale['fiscal']): Observable<void> {
+    return from(updateDoc(doc(this.firestore, 'sales', saleId), { fiscal, fiscalSkipped: null }));
+  }
+
   getReturnsForSale(saleId: string): Observable<SaleReturn[]> {
     return fromCollectionQuery<SaleReturn>(tenantQuery(this.firestore, 'returns', requireTenantId(this.authService), where('saleId', '==', saleId)));
   }
@@ -295,6 +307,23 @@ export class SalesService {
       }));
     }
 
+    // Every sale is in the audit log (who, what, discount), in the same atomic write.
+    const lineDiscount = sale.items.reduce((s, i) => s + (i.discount ?? 0), 0);
+    this.auditLog.logInBatch(batch, {
+      action: 'sale_created',
+      entityType: 'sale',
+      entityId: saleRef.id,
+      entityName: sale.receiptNo ? `№ ${sale.receiptNo}` : undefined,
+      after: stripUndefined({
+        total: sale.total,
+        discount: roundMoney(lineDiscount + (sale.discount ?? 0)) || undefined,
+        items: sale.items.length,
+        paymentMethod: sale.paymentMethod,
+        debt: debt?.amount || undefined,
+        discountApprovedBy: sale.discountApprovedBy?.name
+      })
+    });
+
     this.adjustStockInBatch(
       batch,
       sale.items.map((item) => ({ productId: item.productId, delta: -item.quantity }))
@@ -319,6 +348,19 @@ export class SalesService {
     const record = debtReduction ? ret : { ...ret, debtId: undefined, debtReduction: undefined };
 
     batch.set(returnRef, stripUndefined({ ...record, tenantId, createdAt: serverTimestamp() }));
+    this.auditLog.logInBatch(batch, {
+      action: 'sale_returned',
+      entityType: 'sale',
+      entityId: ret.saleId,
+      entityName: ret.receiptNo ? `№ ${ret.receiptNo}` : undefined,
+      after: stripUndefined({
+        refund: ret.refundAmount,
+        debtReduction: debtReduction || undefined,
+        items: ret.items.map((i) => `${i.productName} × ${i.quantity}`).join(', '),
+        reason: ret.reason,
+        approvedBy: ret.approvedBy?.name
+      })
+    });
     batch.update(doc(this.firestore, 'sales', ret.saleId), {
       ...(ret.refundAmount > 0 ? { refundedAmount: increment(ret.refundAmount) } : {}),
       ...(debtReduction ? { debtReturned: increment(debtReduction) } : {})

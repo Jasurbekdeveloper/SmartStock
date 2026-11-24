@@ -405,6 +405,15 @@ export class PosComponent implements OnInit {
     return this.openShiftCount() > 1 || (!!opened && opened.toDateString() !== new Date().toDateString());
   });
 
+  /** The shift has been open for more than 24 hours (or older ones are still open):
+   *  it must be closed before the next sale, so every day gets its own Z-report. */
+  shiftExpired = computed(() => {
+    const shift = this.activeShift();
+    if (!shift) return false;
+    const opened = shift.openedAt instanceof Date ? shift.openedAt.getTime() : NaN;
+    return this.openShiftCount() > 1 || (Number.isFinite(opened) && Date.now() - opened > 24 * 3600_000);
+  });
+
   /** Soft enforcement only — checkout is never blocked by a missing shift. */
   activeShift = signal<Shift | undefined>(undefined);
   startingCashInput = signal(0);
@@ -896,6 +905,11 @@ export class PosComponent implements OnInit {
 
   openPaymentDialog() {
     if (this.cart().length === 0 || this.submitting()) return;
+
+    if (this.shiftExpired()) {
+      this.toast.error(this.translation.translate('shifts.expiredBlock'));
+      return;
+    }
 
     const missing = this.cart().find((item) => !this.productById().has(item.productId));
     if (missing) {

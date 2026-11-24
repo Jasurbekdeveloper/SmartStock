@@ -219,7 +219,8 @@
     "mxikPackage": "Package",
     "skuAutoHint": "Left empty, the barcode is used",
     "packPrice": "Package price (optional)",
-    "packBarcode": "Package barcode (optional)"
+    "packBarcode": "Package barcode (optional)",
+    "duplicateCode": "This barcode or SKU already belongs to another product: {{code}}"
   },
   "units": {
     "dona": "pcs",
@@ -478,7 +479,8 @@
     "manyOpen": "Several shifts are open, close the old one",
     "shortageNote": "Reason for the shortage",
     "shortageNoteHint": "The drawer is short: say why",
-    "printZ": "Print Z-report"
+    "printZ": "Print Z-report",
+    "expiredBlock": "The shift has been open for over 24 hours. Close it and open a new one before selling."
   },
   "debts": {
     "title": "Debts Management",
@@ -593,7 +595,9 @@
     "blockExpiredHint": "A cashier can't sell expired goods; a manager confirms each time",
     "cashierMaxDiscount": "Largest discount a cashier may give",
     "cashierMaxDiscountHint": "Doesn't apply to roles that may change prices (manager, admin)",
-    "storeTypeHint": "set by the super admin"
+    "storeTypeHint": "set by the super admin",
+    "returnPinAbove": "Ask for PIN on returns above",
+    "returnPinAboveHint": "A cashier's return above this amount needs a manager PIN. 0 — never."
   },
   "statistics": {
     "title": "Statistics",
@@ -780,10 +784,18 @@
     "actionActiveToggle": "Active status change",
     "entityType": {
       "product": "Product",
-      "user": "User"
+      "user": "User",
+      "sale": "Sale",
+      "supplier": "Supplier"
     },
     "actionStockWriteOff": "Stock written off",
-    "actionBatchExpiryChanged": "Expiry date changed"
+    "actionBatchExpiryChanged": "Expiry date changed",
+    "actionSaleCreated": "Sale",
+    "actionSaleReturned": "Return",
+    "actionProductCreated": "Product created",
+    "actionStockIn": "Stock in",
+    "actionStockOut": "Stock out",
+    "actionStockReceive": "Supplier receipt"
   },
   "messages": {
     "noSalesYet": "No sales yet",
@@ -821,7 +833,17 @@
     "all": "All",
     "goodsValue": "Value of returned goods",
     "offDebt": "Taken off the debt",
-    "noMoneyBack": "No money goes back: the full value comes off the debt."
+    "noMoneyBack": "No money goes back: the full value comes off the debt.",
+    "reasons": {
+      "defect": "Defective",
+      "expired": "Expired",
+      "wrongItem": "Wrong item given",
+      "changedMind": "Customer changed mind",
+      "cashierError": "Cashier error",
+      "other": "Other"
+    },
+    "reasonDetail": "Note (optional)",
+    "reasonDetailRequired": "Describe the reason"
   },
   "telegram": {
     "or": "or",
@@ -1488,7 +1510,13 @@
     "policyDebtHint": "Goods sold on debt go on a receipt at the sale (marking codes are closed); each repayment gets a credit receipt.",
     "deviceTitle": "Virtual register on this computer",
     "notConfigured": "The fiscal agent isn't set up yet. Enter the virtual cash register's address, login and password in it.",
-    "printedByRegister": "The fiscal receipt was printed by the register"
+    "printedByRegister": "The fiscal receipt was printed by the register",
+    "notSentWarn": "This receipt was not sent to the tax office. Resend it while the fiscal agent is running.",
+    "notSentDebt": "Debt sale — not sent, per settings.",
+    "sendNow": "Send to tax office",
+    "sending": "Sending…",
+    "saleSentNow": "Receipt sent to the tax office",
+    "unsentBanner": "Receipts not sent to the tax office"
   },
   "payments": {
     "viaSystem": "Through a payment system (full amount):",
@@ -1553,6 +1581,7 @@
     "wrong": "Wrong PIN",
     "menuItem": "Approval PIN",
     "discountReason": "Discount over the cashier's limit",
-    "approvedBy": "Discount approved by"
+    "approvedBy": "Discount approved by",
+    "returnReason": "Return amount is above the limit"
   }
 }

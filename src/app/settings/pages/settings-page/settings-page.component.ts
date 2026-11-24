@@ -106,6 +106,12 @@ export class SettingsPageComponent implements OnInit {
     this.setPosPolicy({ cashierMaxDiscountPercent: percent });
   }
 
+  setReturnPinAbove(value: string) {
+    const amount = Math.round(Number(String(value).replace(/\s/g, '')));
+    if (!Number.isFinite(amount) || amount < 0) return;
+    this.setPosPolicy({ returnPinAbove: amount });
+  }
+
   // ---------------------------------------------------------------- Telegram reports (MarketHisob bot)
   reports = this.settingsService.telegramReports;
   readonly reportBot = environment.telegramBotUsername;

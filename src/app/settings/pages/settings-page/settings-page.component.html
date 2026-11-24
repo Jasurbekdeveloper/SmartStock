@@ -124,6 +124,19 @@
             <span>%</span>
           </label>
           <p class="text-xs text-gray-500 dark:text-gray-400">{{ 'settings.cashierMaxDiscountHint' | translate }}</p>
+          <label class="flex flex-wrap items-center gap-3 pt-2">
+            <span>{{ 'settings.returnPinAbove' | translate }}</span>
+            <input
+              type="number"
+              min="0"
+              step="1000"
+              class="w-36 px-2 py-1.5 rounded-md border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-right"
+              [value]="pp.returnPinAbove"
+              (change)="setReturnPinAbove($any($event.target).value)"
+            />
+            <span>so'm</span>
+          </label>
+          <p class="text-xs text-gray-500 dark:text-gray-400">{{ 'settings.returnPinAboveHint' | translate }}</p>
         </section>
       </mat-tab>
 

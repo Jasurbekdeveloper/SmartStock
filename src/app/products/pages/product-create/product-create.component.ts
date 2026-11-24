@@ -1,3 +1,4 @@
+import { productSaveErrorText } from '../../../core/utils/product-save-error';
 import { ChangeDetectorRef, Component, computed, inject, OnDestroy, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -490,7 +491,7 @@ export class ProductCreateComponent implements OnDestroy {
       await this.router.navigate(['/products/list']);
     } catch (err) {
       console.error('Create product error:', err);
-      this.errorKey.set((err as Error)?.message === 'PRODUCT_LIMIT_REACHED' ? 'subscription.productLimitReached' : 'messages.error');
+      this.errorKey.set(productSaveErrorText(err, (k) => this.translation.translate(k)));
       this.submitting.set(false);
     }
   }

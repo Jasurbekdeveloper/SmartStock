@@ -97,6 +97,10 @@
         [placeholder]="'form.enterDescription' | translate"
       ></textarea>
     </mat-form-field>
+    <label class="mt-2 flex items-center gap-2 text-sm cursor-pointer">
+      <input type="checkbox" class="w-5 h-5 accent-[var(--brand)]" [(ngModel)]="product.posPinned" name="posPinned" />
+      <mat-icon class="!text-base !w-4 !h-4 text-brand-600">push_pin</mat-icon>{{ 'products.posPinned' | translate }}
+    </label>
 
         </div>
       </section>

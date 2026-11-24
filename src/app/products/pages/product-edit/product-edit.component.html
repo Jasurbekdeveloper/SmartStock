@@ -314,6 +314,10 @@
         <mat-label>{{ 'products.description' | translate }}</mat-label>
         <textarea matInput [(ngModel)]="p.description" name="description" rows="3"></textarea>
       </mat-form-field>
+      <label class="flex items-center gap-2 text-sm cursor-pointer">
+        <input type="checkbox" class="w-5 h-5 accent-[var(--brand)]" [ngModel]="!!p.posPinned" (ngModelChange)="p.posPinned = $event || undefined" name="posPinned" />
+        <mat-icon class="!text-base !w-4 !h-4 text-brand-600">push_pin</mat-icon>{{ 'products.posPinned' | translate }}
+      </label>
     </section>
     </div>
 

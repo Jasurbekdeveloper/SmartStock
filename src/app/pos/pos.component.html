@@ -146,8 +146,11 @@
         @let tone = tileTone(product);
         @let days = expiryDays(product);
         @let parts = nameParts(product.name);
-        <button type="button" class="pos-tile" [class.pos-tile--out]="product.quantity <= 0" [class.pos-tile--in]="!!inCart" [class.pos-tile--expired]="exp === 'expired'" (click)="addToCart(product)">
-          <span class="pos-tile__media" [style.background]="product.imageUrl ? null : tone[0]">
+        <button type="button" class="pos-tile" [class.pos-tile--out]="product.quantity <= 0" [class.pos-tile--in]="!!inCart" [class.pos-tile--expired]="exp === 'expired'" [attr.aria-disabled]="product.quantity <= 0 && !posPolicy().allowNegativeStock" (click)="addToCart(product)">
+          <span class="pos-tile__media" [class.pos-tile__media--text]="!product.imageUrl" [style.background]="product.imageUrl ? null : tone[0]">
+            @if (product.posPinned && !selectedCategoryId() && !searchQuery()) {
+            <mat-icon class="pos-tile__pin" aria-hidden="true">push_pin</mat-icon>
+            }
             @if (product.imageUrl) {
             <img [src]="product.imageUrl" [alt]="product.name" loading="lazy" />
             } @else {
@@ -234,7 +237,7 @@
         <button mat-icon-button type="button" (click)="toggleNumpad()" [class.text-brand]="showNumpad()" [matTooltip]="'pos.keypad' | translate" [attr.aria-label]="'pos.keypad' | translate">
           <mat-icon>dialpad</mat-icon>
         </button>
-        <button mat-icon-button type="button" [disabled]="cart().length === 0" (click)="holdCart()" [matTooltip]="('pos.holdCart' | translate) + ' (F9)'">
+        <button mat-icon-button type="button" [disabled]="cart().length === 0" (click)="holdCart()" [matTooltip]="('pos.holdCart' | translate) + ' (F9)'" [attr.aria-label]="'pos.holdCart' | translate">
           <mat-icon>pause_circle</mat-icon>
         </button>
         <button
@@ -250,7 +253,7 @@
         >
           <mat-icon>inventory</mat-icon>
         </button>
-        <button mat-icon-button type="button" [disabled]="cart().length === 0" (click)="confirmClearCart()" [matTooltip]="('pos.clearCart' | translate) + ' (F8)'">
+        <button mat-icon-button type="button" [disabled]="cart().length === 0" (click)="confirmClearCart()" [matTooltip]="('pos.clearCart' | translate) + ' (F8)'" [attr.aria-label]="'pos.clearCart' | translate">
           <mat-icon>delete_sweep</mat-icon>
         </button>
       </div>
@@ -302,7 +305,7 @@
       </div>
       } @else {
       @for (item of cart(); track item.productId; let i = $index) {
-      <div class="pos-line" [class.pos-line--selected]="selectedLineId() === item.productId" (click)="selectLine(item.productId)">
+      <div class="pos-line" [class.pos-line--selected]="selectedLineId() === item.productId" [class.pos-line--short]="isOverStock(item) && !posPolicy().allowNegativeStock" (click)="selectLine(item.productId)">
         <span class="pos-line__index money">{{ i + 1 }}</span>
         <div class="flex-1 min-w-0">
           <p class="pos-line__name">{{ item.productName }}</p>
@@ -345,10 +348,10 @@
         <div class="pos-line__amount">
           <p class="pos-line__total money">{{ lineTotal(i) | currencyDisplay:0 }}</p>
           @if (item.discount) {
-          <button type="button" class="text-xs font-medium text-profit money" (click)="selectLine(item.productId, 'discount'); $event.stopPropagation()">−{{ item.discount | sum:0 }}</button>
+          <button type="button" class="text-xs font-medium text-discount money" (click)="selectLine(item.productId, 'discount'); $event.stopPropagation()">−{{ item.discount | sum:0 }}</button>
           }
         </div>
-        <button type="button" class="pos-line__remove" (click)="removeFromCart(item.productId); $event.stopPropagation()" [attr.aria-label]="'common.delete' | translate">
+        <button type="button" class="pos-line__remove" (click)="removeFromCart(item.productId); $event.stopPropagation()" [attr.aria-label]="'common.delete' | translate" [matTooltip]="'common.delete' | translate">
           <mat-icon>close</mat-icon>
         </button>
       </div>
@@ -387,7 +390,7 @@
         <span class="money">{{ s.gross | currencyDisplay }}</span>
       </div>
       @if (s.lineDiscounts > 0) {
-      <div class="pos-sum-row text-profit">
+      <div class="pos-sum-row text-discount">
         <span>{{ 'pos.discount' | translate }}</span>
         <span class="money">−{{ s.lineDiscounts | currencyDisplay }}</span>
       </div>
@@ -399,7 +402,10 @@
       </div>
       }
 
-      <button type="button" class="pos-pay" [disabled]="cart().length === 0 || submitting()" (click)="openPaymentDialog()">
+      @if (hasShortage()) {
+      <p class="pos-short-note">{{ 'pos.fixShortage' | translate }}</p>
+      }
+      <button type="button" class="pos-pay" [disabled]="cart().length === 0 || submitting() || hasShortage()" (click)="openPaymentDialog()">
         <span class="flex flex-col items-start leading-tight">
           <span class="text-sm font-semibold">{{ 'pos.proceedToPay' | translate }}</span>
           <span class="text-[11px] opacity-75">F4 · Enter</span>
@@ -426,3 +432,10 @@
     <span class="pos-cartbar__go">{{ 'pos.cart' | translate }}<mat-icon>expand_less</mat-icon></span>
   </button>
 </div>
+
+@if (submitting()) {
+<!-- The sale is being saved (and signed by the fiscal agent): a few seconds on a slow line. -->
+<div class="pos-saving" role="status" aria-live="polite">
+  <div class="pos-saving__box"><mat-spinner diameter="28"></mat-spinner>{{ 'pos.savingSale' | translate }}</div>
+</div>
+}

@@ -8,7 +8,7 @@ import { ToastService } from '../../../core/services/toast.service';
   standalone: true,
   imports: [CommonModule, MatIconModule],
   template: `
-    <div class="fixed bottom-4 left-1/2 -translate-x-1/2 sm:left-auto sm:right-5 sm:translate-x-0 z-[1100] w-full max-w-sm space-y-2 px-4 sm:px-0 pointer-events-none" aria-live="polite">
+    <div class="fixed bottom-4 left-1/2 -translate-x-1/2 sm:bottom-auto sm:top-16 sm:left-auto sm:right-5 sm:translate-x-0 z-[1100] w-full max-w-sm space-y-2 px-4 sm:px-0 pointer-events-none" aria-live="polite">
       @for (toast of toastService.toasts(); track toast.id) {
       <div class="toast pointer-events-auto animate-toast-in" [class.toast--error]="toast.type === 'error'" role="status">
         <span class="toast__icon"><mat-icon>{{ toast.type === 'success' ? 'check' : 'priority_high' }}</mat-icon></span>

@@ -220,7 +220,8 @@
     "skuAutoHint": "Left empty, the barcode is used",
     "packPrice": "Package price (optional)",
     "packBarcode": "Package barcode (optional)",
-    "duplicateCode": "This barcode or SKU already belongs to another product: {{code}}"
+    "duplicateCode": "This barcode or SKU already belongs to another product: {{code}}",
+    "posPinned": "Pin to the front of “Popular” at the till"
   },
   "units": {
     "dona": "pcs",
@@ -335,7 +336,12 @@
     "logoutHoldsCart": "The cart is kept as a held cart, then you are signed out.",
     "discountLimit": "Discount over the limit, allowed",
     "clearCartButton": "Clear",
-    "positionsShort": "items"
+    "positionsShort": "items",
+    "savingSale": "Saving the sale…",
+    "fixShortage": "Red lines exceed the stock — lower the quantity",
+    "hideKeypad": "Hide keypad",
+    "debtAfterSale": "After this sale",
+    "creditLimit": "Limit"
   },
   "stock": {
     "title": "Stock Management",

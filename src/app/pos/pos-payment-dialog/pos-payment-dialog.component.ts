@@ -210,6 +210,25 @@ export class PosPaymentDialogComponent {
   padTarget = signal<PadTarget>('cash');
   padText = signal('');
   padFresh = signal(true);
+  /** Keypad shown: remembered per device; folded by default on short screens. */
+  padShown = signal(PosPaymentDialogComponent.readPadShown());
+  togglePad() {
+    this.padShown.update((v) => !v);
+    try {
+      localStorage.setItem('pos.payPad', this.padShown() ? '1' : '0');
+    } catch {
+      /* storage unavailable */
+    }
+  }
+  private static readPadShown(): boolean {
+    try {
+      const saved = localStorage.getItem('pos.payPad');
+      if (saved !== null) return saved === '1';
+    } catch {
+      /* storage unavailable */
+    }
+    return typeof window === 'undefined' || window.innerHeight >= 900;
+  }
 
   focusPad(target: PadTarget) {
     this.padTarget.set(target);

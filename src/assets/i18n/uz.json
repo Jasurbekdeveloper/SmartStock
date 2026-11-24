@@ -220,7 +220,8 @@
     "skuAutoHint": "Bo'sh qolsa, shtrix-koddan olinadi",
     "packPrice": "Quti narxi (ixtiyoriy)",
     "packBarcode": "Quti shtrix-kodi (ixtiyoriy)",
-    "duplicateCode": "Bu shtrix-kod yoki SKU boshqa mahsulotda bor: {{code}}"
+    "duplicateCode": "Bu shtrix-kod yoki SKU boshqa mahsulotda bor: {{code}}",
+    "posPinned": "Kassada «Ommabop» boshida ko'rsatish"
   },
   "units": {
     "dona": "dona",
@@ -335,7 +336,12 @@
     "logoutHoldsCart": "Savatdagi tovarlar kechiktirilgan cheklarga saqlanadi va tizimdan chiqiladi.",
     "discountLimit": "Chegirma limitdan oshdi, ruxsat etilgan",
     "clearCartButton": "Tozalash",
-    "positionsShort": "ta"
+    "positionsShort": "ta",
+    "savingSale": "Sotuv saqlanmoqda…",
+    "fixShortage": "Qizil qatorlarda qoldiq yetmaydi — miqdorni kamaytiring",
+    "hideKeypad": "Klaviaturani yashirish",
+    "debtAfterSale": "Sotuvdan keyin",
+    "creditLimit": "Limit"
   },
   "stock": {
     "title": "Qoldiq boshqaruvi",

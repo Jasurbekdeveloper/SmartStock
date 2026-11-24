@@ -1,3 +1,4 @@
+import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { Component, ElementRef, HostListener, OnInit, ViewChild, signal, inject, computed, effect, untracked } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -88,7 +89,7 @@ const VIEW_MODE_STORAGE_KEY = 'markethisob_pos_view';
 @Component({
   selector: 'app-pos',
   standalone: true,
-  imports: [NumericInputDirective, NumpadComponent, OnscreenKeyboardComponent, 
+  imports: [MatProgressSpinnerModule, NumericInputDirective, NumpadComponent, OnscreenKeyboardComponent, 
     CommonModule,
     FormsModule,
     RouterModule,
@@ -477,14 +478,20 @@ export class PosComponent implements OnInit {
     return expiryState(product.expiryDate) === 'expired';
   }
 
+  /** Two letters for a tile without a photo — only letters and digits ("Kola (1L)" → "K1", not "K("). */
   initials(name: string): string {
     return name
       .split(/\s+/)
+      .map((w) => w.match(/[\p{L}\p{N}]/u)?.[0] ?? '')
       .filter(Boolean)
       .slice(0, 2)
-      .map((w) => w[0]?.toUpperCase() ?? '')
-      .join('');
+      .join('')
+      .toUpperCase();
   }
+
+  /** A line asks for more than is on stock and the store doesn't sell into minus:
+   *  the pay button stays off until it is fixed. */
+  hasShortage = computed(() => !this.posPolicy().allowNegativeStock && this.cart().some((item) => this.isOverStock(item)));
 
   setViewMode(mode: 'grid' | 'list') {
     this.viewMode.set(mode);
@@ -614,7 +621,12 @@ export class PosComponent implements OnInit {
   private soldQty = computed(() => {
     const byProduct = new Map<string, number>();
     const byCategory = new Map<string, number>();
+    // Only sales before today: the order stays put during the day instead of
+    // reshuffling after every sale (cashiers find goods by where they are).
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
     for (const sale of this.sales()) {
+      if (sale.createdAt && new Date(sale.createdAt) >= today) continue;
       for (const item of sale.items) {
         byProduct.set(item.productId, (byProduct.get(item.productId) ?? 0) + item.quantity);
         if (item.categoryId) byCategory.set(item.categoryId, (byCategory.get(item.categoryId) ?? 0) + item.quantity);
@@ -673,9 +685,15 @@ export class PosComponent implements OnInit {
     const categoryId = this.selectedCategoryId();
     const list = categoryId ? this.products().filter((p) => p.categoryId === categoryId) : this.products();
     const counts = this.soldQty().byProduct;
+    // Pinned favourites first, then best sellers, then by name (a stable order).
     return list
       .slice()
-      .sort((a, b) => (counts.get(b.id) ?? 0) - (counts.get(a.id) ?? 0))
+      .sort(
+        (a, b) =>
+          Number(!!b.posPinned) - Number(!!a.posPinned) ||
+          (counts.get(b.id) ?? 0) - (counts.get(a.id) ?? 0) ||
+          a.name.localeCompare(b.name)
+      )
       .slice(0, categoryId ? undefined : BROWSE_LIMIT);
   });
 
@@ -1235,6 +1253,8 @@ export class PosComponent implements OnInit {
           event.preventDefault();
           this.addToCart(pick);
           this.searchQuery.set('');
+          // Digits typed next set the quantity on the keypad, not a new search (F2 or a letter goes back).
+          if (this.showNumpad()) this.searchInputRef?.nativeElement.blur();
         }
         return;
       }
@@ -1402,7 +1422,10 @@ export class PosComponent implements OnInit {
   holdCart() {
     if (this.cart().length === 0) return;
 
-    const label = window.prompt(this.translation.translate('pos.holdCartLabelPrompt'))?.trim() ?? '';
+    // Named automatically ("21:15 · 3 pozitsiya · 265 000") — no prompt in the cashier's way.
+    const time = new Date().toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' });
+    const total = Math.round(this.summary().total).toLocaleString('ru-RU').replace(/\u00a0/g, ' ');
+    const label = `${time} · ${this.cart().length} ${this.translation.translate('pos.positions')} · ${total}`;
     const held: HeldCart = { id: crypto.randomUUID(), label, items: this.cart(), createdAt: new Date() };
 
     this.heldCarts.update((carts) => [...carts, held]);

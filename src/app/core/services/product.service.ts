@@ -26,6 +26,8 @@ import { NewBatchInput, batchDocData } from './batch.service';
 export interface Product {
   id: string;
   name: string;
+  /** Pinned to the front of the till's "Popular" grid (product form). */
+  posPinned?: boolean;
   barcode: string;
   price: number;
   cost: number;

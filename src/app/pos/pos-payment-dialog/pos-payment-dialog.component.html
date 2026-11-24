@@ -149,8 +149,13 @@
         }
       </div>
       }
-      @if (selectedCustomerId() && currentDebtTotal() > 0) {
-      <p class="text-xs mt-1 opacity-80">{{ 'pos.currentDebt' | translate }}: {{ currentDebtTotal() | currencyDisplay:0 }}</p>
+      @if (selectedCustomer(); as sc) {
+      <!-- What the customer owes now, after this sale, and their limit — before the cashier commits. -->
+      <div class="mt-1 grid grid-cols-3 gap-2 text-xs">
+        <div class="rounded-lg bg-[var(--surface-2)] px-2 py-1.5"><span class="block text-muted">{{ 'pos.currentDebt' | translate }}</span><b class="money">{{ currentDebtTotal() | currencyDisplay:0 }}</b></div>
+        <div class="rounded-lg bg-[var(--surface-2)] px-2 py-1.5"><span class="block text-muted">{{ 'pos.debtAfterSale' | translate }}</span><b class="money text-[var(--warning)]">{{ currentDebtTotal() + sp.debt | currencyDisplay:0 }}</b></div>
+        <div class="rounded-lg bg-[var(--surface-2)] px-2 py-1.5"><span class="block text-muted">{{ 'pos.creditLimit' | translate }}</span><b class="money">{{ sc.creditLimit ? (sc.creditLimit | currencyDisplay:0) : '—' }}</b></div>
+      </div>
       }
       @if (creditLimitExceeded()) {
       <p class="text-red-600 dark:text-red-400 text-xs font-medium mt-1">{{ creditLimitWarning() }}</p>
@@ -161,11 +166,20 @@
     <!-- Touch keypad: types into the amount last tapped (cash by default) -->
     @if (tender() !== 'card' || padTarget() === 'discount') {
     <div class="pay__pad">
-      <p class="text-xs text-muted mb-1">
-        {{ 'pos.keypadTarget' | translate }}:
-        <b>{{ (padTarget() === 'cash' ? (tender() === 'debt' ? 'pos.prepayment' : 'pos.cashReceived') : padTarget() === 'card' ? 'pos.card' : 'pos.discount') | translate }}</b>
-      </p>
-      <app-numpad [value]="padFresh() ? '' : padText()" [decimal]="false" [okLabel]="'pos.pay' | translate" (valueChange)="onPad($event)" (enter)="submit()" />
+      <div class="flex items-center justify-between gap-2 mb-1">
+        <p class="text-xs text-muted">
+          {{ 'pos.keypadTarget' | translate }}:
+          <b>{{ (padTarget() === 'cash' ? (tender() === 'debt' ? 'pos.prepayment' : 'pos.cashReceived') : padTarget() === 'card' ? 'pos.card' : 'pos.discount') | translate }}</b>
+        </p>
+        <!-- The keypad folds away (short screens, physical keyboard), so the dialog fits without scrolling. -->
+        <button type="button" class="text-xs font-medium text-brand inline-flex items-center min-h-[32px]" (click)="togglePad()" [attr.aria-expanded]="padShown()">
+          <mat-icon class="!text-base !w-4 !h-4">{{ padShown() ? 'expand_less' : 'dialpad' }}</mat-icon>
+          {{ (padShown() ? 'pos.hideKeypad' : 'pos.keypad') | translate }}
+        </button>
+      </div>
+      @if (padShown()) {
+      <app-numpad [value]="padFresh() ? '' : padText()" [decimal]="false" okLabel="↵" (valueChange)="onPad($event)" (enter)="submit()" />
+      }
     </div>
     }
 
@@ -173,7 +187,7 @@
     <div class="pay__breakdown">
       <div><span>{{ 'pos.subtotal' | translate }}</span><span>{{ c.subtotal | currencyDisplay }}</span></div>
       @if (c.cartDiscount > 0) {
-      <div class="text-profit"><span>{{ 'pos.discount' | translate }}</span><span>−{{ c.cartDiscount | currencyDisplay }}</span></div>
+      <div class="text-discount"><span>{{ 'pos.discount' | translate }}</span><span>−{{ c.cartDiscount | currencyDisplay }}</span></div>
       }
       @if (data.vat.vatRate > 0) {
       <div>

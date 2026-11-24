@@ -11,7 +11,10 @@
 
       <mat-form-field appearance="outline" class="w-full">
         <mat-label>{{ 'suppliers.phone' | translate }}</mat-label>
-        <input matInput [(ngModel)]="s.phone" name="phone" />
+        <input matInput type="tel" inputmode="tel" [(ngModel)]="s.phone" name="phone" placeholder="+998 90 123 45 67" (blur)="s.phone = formatPhone(s.phone)" />
+        @if (!isValidPhone(s.phone)) {
+        <mat-hint class="!text-[var(--danger)]">{{ 'form.invalidPhone' | translate }}</mat-hint>
+        }
       </mat-form-field>
 
       <mat-form-field appearance="outline" class="w-full">

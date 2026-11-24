@@ -108,7 +108,7 @@
         </div>
         @if (canSeeCost() && margin(); as m) {
         <p class="text-sm" [class.text-loss]="m.belowCost" [class.text-profit]="!m.belowCost">
-          {{ (m.belowCost ? 'products.belowCost' : 'products.profit') | translate }}: <b class="money">{{ m.profit | currencyDisplay:0 }}</b> ({{ m.percent }}%)
+          {{ (m.belowCost ? 'products.belowCost' : 'products.profit') | translate }}: <b class="money">{{ m.profit | currencyDisplay:0 }}</b> · {{ 'products.markup' | translate }} {{ m.percent }}% · {{ 'products.margin' | translate }} {{ m.marginPercent }}%
         </p>
         }
         <div class="flex items-center justify-end gap-2 pt-1">

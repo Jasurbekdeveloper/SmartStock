@@ -1,4 +1,6 @@
-import { Component, inject, signal } from '@angular/core';
+import { RouterModule } from '@angular/router';
+import { ProductService } from '../../../core/services/product.service';
+import { Component, computed, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
 import { toSignal } from '@angular/core/rxjs-interop';
@@ -24,7 +26,7 @@ import { imageUploadErrorKey } from '../../../core/utils/image-compress';
 @Component({
   selector: 'app-category-list',
   standalone: true,
-  imports: [
+  imports: [RouterModule,
     CommonModule,
     FormsModule,
     ReactiveFormsModule,
@@ -50,6 +52,13 @@ export class CategoryListComponent {
   private dialog = inject(MatDialog);
 
   categories = toSignal(this.categoryService.getCategories(), { initialValue: [] });
+  private products = toSignal(inject(ProductService).getProducts(), { initialValue: [] });
+  /** Products per category, shown in the list (and linking to them). */
+  productCount = computed(() => {
+    const counts = new Map<string, number>();
+    for (const p of this.products()) counts.set(p.categoryId, (counts.get(p.categoryId) ?? 0) + 1);
+    return counts;
+  });
   pagination = createPagination(this.categories);
 
   showCreateForm = signal(false);

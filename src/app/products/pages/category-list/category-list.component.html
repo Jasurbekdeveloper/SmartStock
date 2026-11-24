@@ -62,8 +62,9 @@
     <table class="mobile-cards w-full">
       <thead class="bg-gray-100 dark:bg-gray-700">
         <tr>
-          <th class="px-4 py-3 text-left text-gray-900 dark:text-white">{{ 'categories.imageUrl' | translate }}</th>
+          <th class="px-4 py-3 text-left text-gray-900 dark:text-white">{{ 'categories.image' | translate }}</th>
           <th class="px-4 py-3 text-left text-gray-900 dark:text-white">{{ 'categories.name' | translate }}</th>
+          <th class="px-4 py-3 text-right text-gray-900 dark:text-white">{{ 'categories.productCount' | translate }}</th>
           <th class="px-4 py-3 text-left text-gray-900 dark:text-white">{{ 'categories.variantAttributes' | translate }}</th>
           <th class="px-4 py-3 text-left text-gray-900 dark:text-white">{{ 'categories.trackExpiryShort' | translate }}</th>
           <th class="px-4 py-3 text-left text-gray-900 dark:text-white">{{ 'table.action' | translate }}</th>
@@ -93,6 +94,7 @@
               <input matInput [ngModel]="editName()" (ngModelChange)="editName.set($event)" />
             </mat-form-field>
           </td>
+          <td [attr.data-label]="'categories.productCount' | translate" class="px-4 py-3 text-right money">{{ productCount().get(category.id) ?? 0 }}</td>
           <td [attr.data-label]="'categories.variantAttributes' | translate" class="px-4 py-3">
             <mat-form-field appearance="outline" subscriptSizing="dynamic" class="w-full">
               <input matInput [ngModel]="editAttributes()" (ngModelChange)="editAttributes.set($event)" placeholder="Hajm, Quvvat" />
@@ -108,23 +110,26 @@
             </button>
           </td>
           } @else {
-          <td class="px-4 py-3">
+          <td [attr.data-label]="'categories.image' | translate" class="px-4 py-3">
             @if (category.imageUrl) {
             <img [src]="category.imageUrl" [alt]="category.name" class="w-10 h-10 rounded object-cover" />
             } @else {
             <div class="w-10 h-10 rounded bg-gray-100 dark:bg-gray-700"></div>
             }
           </td>
-          <td class="px-4 py-3 font-medium text-gray-900 dark:text-white">{{ category.name }}</td>
-          <td class="px-4 py-3 text-sm text-gray-600 dark:text-gray-300">{{ category.variantAttributes?.join(', ') || '—' }}</td>
-          <td class="px-4 py-3">
+          <td [attr.data-label]="'categories.name' | translate" class="px-4 py-3 font-medium text-gray-900 dark:text-white first-letter:uppercase">{{ category.name }}</td>
+          <td [attr.data-label]="'categories.productCount' | translate" class="px-4 py-3 text-right money">
+            <a class="text-brand-600 dark:text-brand-400 hover:underline" [routerLink]="['/products/list']" [queryParams]="{ category: category.id }">{{ productCount().get(category.id) ?? 0 }}</a>
+          </td>
+          <td [attr.data-label]="'categories.variantAttributes' | translate" class="px-4 py-3 text-sm text-gray-600 dark:text-gray-300">{{ category.variantAttributes?.join(', ') || '—' }}</td>
+          <td [attr.data-label]="'categories.trackExpiryShort' | translate" class="px-4 py-3">
             <mat-slide-toggle
               [checked]="!!category.trackExpiry"
               (change)="toggleTrackExpiry(category, $event.checked)"
               [attr.aria-label]="'categories.trackExpiry' | translate"
             ></mat-slide-toggle>
           </td>
-          <td class="px-4 py-3 whitespace-nowrap">
+          <td [attr.data-label]="'table.action' | translate" class="px-4 py-3 whitespace-nowrap">
             <button mat-icon-button color="primary" [matTooltip]="'buttons.edit' | translate" (click)="startEdit(category)">
               <mat-icon>edit</mat-icon>
             </button>

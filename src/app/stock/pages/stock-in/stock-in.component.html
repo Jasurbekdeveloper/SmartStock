@@ -1,4 +1,5 @@
-<div class="page">
+<!-- Any edit re-checks a shown validation error, so a fixed problem doesn't keep its message. -->
+<div class="page" (input)="revalidate()" (change)="revalidate()" (focusout)="revalidate()">
   <div class="page-head">
     <div>
       <p class="page-head__eyebrow">{{ 'navigation.groupCatalog' | translate }}</p>

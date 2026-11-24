@@ -3,11 +3,11 @@ import { hasValidPrices, priceMargin } from './price-margin';
 
 describe('priceMargin', () => {
   it('returns profit and markup on cost', () => {
-    expect(priceMargin(38000, 45000)).toEqual({ profit: 7000, percent: 18.4, belowCost: false });
+    expect(priceMargin(38000, 45000)).toEqual({ profit: 7000, percent: 18.4, marginPercent: 15.6, belowCost: false });
   });
 
   it('flags a selling price below cost', () => {
-    expect(priceMargin(100, 90)).toEqual({ profit: -10, percent: -10, belowCost: true });
+    expect(priceMargin(100, 90)).toEqual({ profit: -10, percent: -10, marginPercent: -11.1, belowCost: true });
   });
 
   it('returns null until both prices are entered', () => {

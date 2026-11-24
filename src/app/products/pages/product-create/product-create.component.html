@@ -204,7 +204,7 @@
           @if (canSeeCost()) {
           @if (margin(product.cost, product.price); as m) {
           <mat-hint [class.text-red-600]="m.belowCost">
-            {{ (m.belowCost ? 'products.belowCost' : 'products.profit') | translate }}: {{ formatNumber(m.profit) }} ({{ m.percent }}%)
+            {{ (m.belowCost ? 'products.belowCost' : 'products.profit') | translate }}: {{ formatNumber(m.profit) }} · {{ 'products.markup' | translate }} {{ m.percent }}% · {{ 'products.margin' | translate }} {{ m.marginPercent }}%
           </mat-hint>
           }
           }
@@ -414,7 +414,7 @@
             @if (canSeeCost()) {
             @if (margin(variant.cost, variant.price); as m) {
             <mat-hint [class.text-red-600]="m.belowCost">
-              {{ (m.belowCost ? 'products.belowCost' : 'products.profit') | translate }}: {{ formatNumber(m.profit) }} ({{ m.percent }}%)
+              {{ (m.belowCost ? 'products.belowCost' : 'products.profit') | translate }}: {{ formatNumber(m.profit) }} · {{ 'products.markup' | translate }} {{ m.percent }}% · {{ 'products.margin' | translate }} {{ m.marginPercent }}%
             </mat-hint>
             }
             }
@@ -469,7 +469,7 @@
           <div>
             <div class="flex justify-between text-xs mb-1">
               <span class="text-muted">{{ (m.belowCost ? 'products.belowCost' : 'products.profit') | translate }}</span>
-              <span class="font-semibold money" [class.text-loss]="m.belowCost" [class.text-profit]="!m.belowCost">{{ formatNumber(m.profit) }} · {{ m.percent }}%</span>
+              <span class="font-semibold money" [class.text-loss]="m.belowCost" [class.text-profit]="!m.belowCost">{{ formatNumber(m.profit) }} · {{ 'products.markup' | translate }} {{ m.percent }}% · {{ 'products.margin' | translate }} {{ m.marginPercent }}%</span>
             </div>
             <div class="h-1.5 rounded-full overflow-hidden" style="background: var(--surface-3)">
               <div class="h-full rounded-full" [style.width.%]="marginBar(m.percent)" [style.background]="m.belowCost ? 'var(--danger)' : 'var(--success)'"></div>
@@ -501,7 +501,7 @@
 
       <div class="pc-actions">
         <button mat-flat-button color="primary" type="submit" class="!h-12" [disabled]="submitting()">
-          <mat-icon>check</mat-icon>{{ 'form.createProduct' | translate }}
+          <mat-icon [class.animate-spin]="submitting()">{{ submitting() ? 'autorenew' : 'check' }}</mat-icon>{{ (submitting() ? 'common.saving' : 'form.createProduct') | translate }}
         </button>
         <button mat-stroked-button type="button" class="!h-11" [disabled]="submitting()" (click)="createProduct(true)">
           <mat-icon>library_add</mat-icon>{{ 'products.saveAndNew' | translate }}

@@ -109,7 +109,7 @@
             <td [attr.data-label]="'products.sellingPrice' | translate" class="text-right font-semibold money">{{ product.price | currencyDisplay:0 }}</td>
             @if (canSeeCost()) { <td [attr.data-label]="'form.cost' | translate" class="text-right money text-muted">{{ product.cost | currencyDisplay:0 }}</td> }
             <td [attr.data-label]="'products.quantity' | translate" class="text-right whitespace-nowrap">
-              <span class="money" [class.text-loss]="isLowStock(product) || product.quantity <= 0" [class.font-bold]="isLowStock(product)">
+              <span class="money" [class.text-loss]="product.quantity <= 0" [class.text-warn]="product.quantity > 0 && isLowStock(product)" [class.font-bold]="isLowStock(product)">
                 {{ product.quantity | sum:0 }} {{ 'units.' + product.unit | translate }}
               </span>
               @if (product.quantity <= 0) { <span class="badge badge--red ml-1">{{ 'pos.outOfStock' | translate }}</span> }
@@ -117,11 +117,17 @@
             </td>
             <td [attr.data-label]="'products.category' | translate">@if (categoryName(product.categoryId); as cat) { <span class="badge badge--gray">{{ cat }}</span> }</td>
             <td [attr.data-label]="'table.action' | translate" class="text-right whitespace-nowrap">
-              <button mat-icon-button [matTooltip]="'products.printBarcode' | translate" (click)="showBarcode(product)"><mat-icon>qr_code_2</mat-icon></button>
               @if (canManage()) {
-              <button mat-icon-button [matTooltip]="'buttons.edit' | translate" (click)="editProduct(product.id)"><mat-icon>edit</mat-icon></button>
-              <button mat-icon-button color="warn" [matTooltip]="'buttons.delete' | translate" (click)="deleteProduct(product)"><mat-icon>delete_outline</mat-icon></button>
+              <button mat-icon-button [matTooltip]="'buttons.edit' | translate" [attr.aria-label]="'buttons.edit' | translate" (click)="editProduct(product.id)"><mat-icon>edit</mat-icon></button>
               }
+              <!-- Rare and destructive actions live behind ⋯, away from Edit. -->
+              <button mat-icon-button [matMenuTriggerFor]="rowMenu" [attr.aria-label]="'common.more' | translate" [matTooltip]="'common.more' | translate"><mat-icon>more_vert</mat-icon></button>
+              <mat-menu #rowMenu="matMenu" xPosition="before">
+                <button mat-menu-item (click)="showBarcode(product)"><mat-icon>qr_code_2</mat-icon>{{ 'products.printBarcode' | translate }}</button>
+                @if (canManage()) {
+                <button mat-menu-item class="!text-[var(--danger)]" (click)="deleteProduct(product)"><mat-icon class="!text-[var(--danger)]">delete_outline</mat-icon>{{ 'buttons.delete' | translate }}</button>
+                }
+              </mat-menu>
             </td>
           </tr>
           }

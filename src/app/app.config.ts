@@ -1,7 +1,8 @@
 import { ApplicationConfig, isDevMode } from '@angular/core';
 import { provideRouter, withComponentInputBinding } from '@angular/router';
 import { provideHttpClient, withFetch } from '@angular/common/http';
-import { provideNativeDateAdapter } from '@angular/material/core';
+import { DateAdapter, provideNativeDateAdapter } from '@angular/material/core';
+import { DotDateAdapter } from './core/i18n/date-adapter';
 import { MatPaginatorIntl } from '@angular/material/paginator';
 import { TranslatedPaginatorIntl } from './core/i18n/paginator-intl';
 
@@ -29,6 +30,8 @@ export const appConfig: ApplicationConfig = {
 
     // mat-datepicker's date formatting/parsing (Products, Sales History filters).
     provideNativeDateAdapter(),
+    // …shown and typed as dd.mm.yyyy, not the US mm/dd/yyyy.
+    { provide: DateAdapter, useClass: DotDateAdapter },
 
     { provide: MatPaginatorIntl, useClass: TranslatedPaginatorIntl },
 

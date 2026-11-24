@@ -106,6 +106,12 @@ export class SettingsPageComponent implements OnInit {
     this.setPosPolicy({ cashierMaxDiscountPercent: percent });
   }
 
+  setDefaultMin(value: string) {
+    const qty = Number(String(value).replace(',', '.'));
+    if (!Number.isFinite(qty) || qty < 0) return;
+    this.setPosPolicy({ defaultMinQuantity: qty });
+  }
+
   setReturnPinAbove(value: string) {
     const amount = Math.round(Number(String(value).replace(/\s/g, '')));
     if (!Number.isFinite(amount) || amount < 0) return;

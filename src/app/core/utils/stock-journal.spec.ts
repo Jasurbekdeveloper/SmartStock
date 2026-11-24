@@ -22,5 +22,13 @@ describe('buildStockJournal', () => {
       ['in', 10]
     ]);
     expect(rows[2].detail).toBe('Ali');
+
+    // Today 8 on stock: return 7 → 8, sale 10 → 7, and the delivery keeps its own levels.
+    const withLevels = buildStockJournal(entries, sales, returns, new Map([['p1', 8]]));
+    expect(withLevels.map((r) => [r.previous, r.next])).toEqual([
+      [7, 8],
+      [10, 7],
+      [0, 10]
+    ]);
   });
 });

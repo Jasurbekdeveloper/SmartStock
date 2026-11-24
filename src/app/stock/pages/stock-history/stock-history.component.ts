@@ -44,6 +44,7 @@ export class StockHistoryComponent {
   private returns = toSignal(this.salesService.getReturnsSince(this.since).pipe(catchError(() => of([] as SaleReturn[]))), { initialValue: [] });
   products = toSignal(this.productService.getProducts(), { initialValue: [] });
   private names = computed(() => new Map(this.products().map((p) => [p.id, p.name])));
+  private quantities = computed(() => new Map(this.products().map((p) => [p.id, p.quantity])));
 
   kind = signal<KindFilter>('all');
   query = signal('');
@@ -51,7 +52,7 @@ export class StockHistoryComponent {
   rows = computed(() => {
     const kind = this.kind();
     const q = normalizeForSearch(this.query().trim());
-    return buildStockJournal(this.stockEntries(), this.sales(), this.returns()).filter(
+    return buildStockJournal(this.stockEntries(), this.sales(), this.returns(), this.quantities()).filter(
       (r) => (kind === 'all' || r.kind === kind) && (!q || normalizeForSearch(this.productName(r.productId)).includes(q))
     );
   });

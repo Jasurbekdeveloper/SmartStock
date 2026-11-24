@@ -24,7 +24,9 @@
     "back": "Orqaga",
     "select": "Tanlash",
     "confirmAction": "Tasdiqlash",
-    "all": "Hammasi"
+    "all": "Hammasi",
+    "saving": "Saqlanmoqda…",
+    "more": "Ko'proq"
   },
   "tenant": {
     "backToHome": "Bosh sahifaga qaytish",
@@ -221,7 +223,9 @@
     "packPrice": "Quti narxi (ixtiyoriy)",
     "packBarcode": "Quti shtrix-kodi (ixtiyoriy)",
     "duplicateCode": "Bu shtrix-kod yoki SKU boshqa mahsulotda bor: {{code}}",
-    "posPinned": "Kassada «Ommabop» boshida ko'rsatish"
+    "posPinned": "Kassada «Ommabop» boshida ko'rsatish",
+    "markup": "Ustama",
+    "margin": "Marja"
   },
   "units": {
     "dona": "dona",
@@ -248,7 +252,9 @@
     "variantAttributes": "Variant xususiyatlari",
     "variantAttributesHint": "Yangi mahsulotda avtomatik taklif qilinadi, masalan: Hajm, Quvvat",
     "trackExpiry": "Yaroqlilik muddatini kuzatish",
-    "trackExpiryShort": "Muddat"
+    "trackExpiryShort": "Muddat",
+    "image": "Rasm",
+    "productCount": "Mahsulotlar"
   },
   "pos": {
     "title": "POS Tizimi",
@@ -422,7 +428,11 @@
     "lossValue": "Yo'qotish (tannarx bo'yicha)",
     "countHint": "Javondagi tovarni skanerlang: har skaner sanoqqa 1 qo'shadi. Faqat ro'yxatdagi tovarlar o'zgaradi.",
     "countLinesHint": "Sanalgan tovarlarni skanerlang yoki sonini yozing.",
-    "countValue": "Farq (tannarx bo'yicha)"
+    "countValue": "Farq (tannarx bo'yicha)",
+    "countWhole": "Ro'yxatni yuklash",
+    "wholeWarehouse": "Butun ombor",
+    "loadList": "Mahsulotlarni qo'shish",
+    "countedOf": "Sanalgan"
   },
   "sales": {
     "title": "Sotuvlar",
@@ -571,7 +581,8 @@
     "payment": "To'lov",
     "paymentSaved": "To'lov saqlandi",
     "totalPaid": "Jami to'langan",
-    "totalPayable": "Ta'minotchilarga jami qarz"
+    "totalPayable": "Ta'minotchilarga jami qarz",
+    "payDebt": "Qarzni to'lash"
   },
   "settings": {
     "title": "Sozlamalar",
@@ -603,7 +614,9 @@
     "cashierMaxDiscountHint": "Narxni o'zgartirish huquqi bor rollarga (menejer, admin) bu cheklov qo'llanmaydi",
     "storeTypeHint": "super admin belgilaydi",
     "returnPinAbove": "Qaytarishda PIN so'rash (summadan katta bo'lsa)",
-    "returnPinAboveHint": "Kassir bu summadan katta qaytarish qilsa, menejer PIN-kodi so'raladi. 0 — so'ralmaydi."
+    "returnPinAboveHint": "Kassir bu summadan katta qaytarish qilsa, menejer PIN-kodi so'raladi. 0 — so'ralmaydi.",
+    "defaultMinQuantity": "Standart minimal qoldiq",
+    "defaultMinQuantityHint": "O'z minimal qoldig'i ko'rsatilmagan yangi mahsulotlarga shu qo'yiladi. 0 — qo'yilmaydi."
   },
   "statistics": {
     "title": "Statistika",
@@ -695,7 +708,8 @@
     "enterCategory": "Bo'limni kiriting",
     "description": "Tavsifi",
     "enterDescription": "Tavsifini kiriting",
-    "phone": "Telefon"
+    "phone": "Telefon",
+    "invalidPhone": "Telefon raqami noto'g'ri: +998 90 123 45 67"
   },
   "auth": {
     "login": "Tizimga kirish",

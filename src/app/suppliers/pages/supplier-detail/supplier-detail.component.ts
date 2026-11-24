@@ -67,7 +67,14 @@ export class SupplierDetailComponent implements OnInit {
   ngOnInit() {
     const id = this.route.snapshot.paramMap.get('id');
     if (!id) return;
-    this.supplierService.getSupplierById(id).subscribe({ next: (s) => this.supplier.set(s ?? null) });
+    // Opened from the list's "Qarzni to'lash": the payment form opens once the balance is known.
+    const openPay = this.route.snapshot.queryParamMap.get('pay') === '1';
+    this.supplierService.getSupplierById(id).subscribe({
+      next: (s) => {
+        this.supplier.set(s ?? null);
+        if (openPay && s && !this.paying()) this.startPay();
+      }
+    });
     this.stockService.getStockEntriesBySupplierId(id).subscribe({ next: (e) => this.stockEntries.set(e) });
     this.supplierService.getTransactions(id).subscribe({ next: (t) => this.transactions.set(t), error: () => this.transactions.set([]) });
   }

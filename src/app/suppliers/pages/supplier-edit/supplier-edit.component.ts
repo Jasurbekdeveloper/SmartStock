@@ -1,3 +1,4 @@
+import { formatPhone, isValidPhone } from '../../../core/utils/phone';
 import { Component, OnInit, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -33,6 +34,8 @@ export class SupplierEditComponent implements OnInit {
   supplier = signal<Supplier | null>(null);
 
   submitting = signal(false);
+  formatPhone = formatPhone;
+  isValidPhone = isValidPhone;
   errorKey = signal<string | null>(null);
 
   ngOnInit() {
@@ -53,6 +56,11 @@ export class SupplierEditComponent implements OnInit {
   updateSupplier() {
     const supplier = this.supplier();
     if (!supplier) return;
+    if (!isValidPhone(supplier.phone)) {
+      this.errorKey.set('form.invalidPhone');
+      return;
+    }
+    supplier.phone = formatPhone(supplier.phone);
 
     this.submitting.set(true);
     this.errorKey.set(null);

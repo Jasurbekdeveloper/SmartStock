@@ -269,6 +269,13 @@ export class StockInComponent {
     return null;
   }
 
+  /** A validation message is on screen: re-check it after each edit (deferred, so the
+   *  field's own handler has updated the row first). */
+  revalidate() {
+    if (!this.errorKey() || this.submitting() || this.errorKey() === 'messages.error' || this.errorKey() === 'finance.insufficientCash') return;
+    queueMicrotask(() => this.errorKey.set(this.validate()));
+  }
+
   save() {
     const error = this.validate();
     if (error) {

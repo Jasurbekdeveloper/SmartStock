@@ -1,3 +1,4 @@
+import { Category, CategoryService } from '../../../core/services/category.service';
 import { Component, computed, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { toSignal } from '@angular/core/rxjs-interop';
@@ -41,7 +42,24 @@ export class StockAdjustmentComponent {
   products = toSignal(this.productService.getProducts(), { initialValue: [] as Product[] });
   private byId = computed(() => new Map(this.products().map((p) => [p.id, p])));
 
+  categories = toSignal(inject(CategoryService).getCategories(), { initialValue: [] as Category[] });
+  loadCategoryId = signal('');
+
   rows = signal<CountRow[]>([]);
+
+  /** Count a whole category (or the whole warehouse): lists every product in it, with
+   *  the count left empty — only the lines that get a count are changed on save. */
+  loadList() {
+    const categoryId = this.loadCategoryId();
+    const listed = new Set(this.rows().map((r) => r.product.id));
+    const extra = this.products()
+      .filter((p) => (!categoryId || p.categoryId === categoryId) && !listed.has(p.id))
+      .sort((a, b) => a.name.localeCompare(b.name))
+      .map((product) => ({ product, counted: null }));
+    this.rows.update((rows) => [...rows, ...extra]);
+  }
+
+  counted = computed(() => this.rows().filter((r) => r.counted !== null).length);
   notes = signal('');
   saving = signal(false);
 

@@ -9,6 +9,19 @@
 
   <section class="card p-4">
     <app-product-picker [products]="products()" (picked)="add($event)" />
+    <div class="mt-3 flex flex-wrap items-center gap-2 text-sm">
+      <span class="text-muted">{{ 'stock.countWhole' | translate }}:</span>
+      <select class="min-h-[40px] px-2 rounded-md border border-[var(--border)] bg-[var(--surface)]" [value]="loadCategoryId()" (change)="loadCategoryId.set($any($event.target).value)" [attr.aria-label]="'products.category' | translate">
+        <option value="">{{ 'stock.wholeWarehouse' | translate }}</option>
+        @for (c of categories(); track c.id) {
+        <option [value]="c.id">{{ c.name }}</option>
+        }
+      </select>
+      <button mat-stroked-button type="button" (click)="loadList()"><mat-icon>playlist_add</mat-icon>{{ 'stock.loadList' | translate }}</button>
+      @if (rows().length) {
+      <span class="text-muted">{{ 'stock.countedOf' | translate }}: <b>{{ counted() }}</b> / {{ rows().length }}</span>
+      }
+    </div>
   </section>
 
   <section class="card overflow-hidden">

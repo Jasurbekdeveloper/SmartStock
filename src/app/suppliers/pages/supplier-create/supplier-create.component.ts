@@ -1,3 +1,4 @@
+import { formatPhone, isValidPhone } from '../../../core/utils/phone';
 import { Component, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -30,6 +31,8 @@ export class SupplierCreateComponent {
   private router = inject(Router);
 
   submitting = signal(false);
+  formatPhone = formatPhone;
+  isValidPhone = isValidPhone;
   errorKey = signal<string | null>(null);
 
   supplier: Omit<Supplier, 'id'> = {
@@ -41,6 +44,11 @@ export class SupplierCreateComponent {
   };
 
   createSupplier() {
+    if (!isValidPhone(this.supplier.phone)) {
+      this.errorKey.set('form.invalidPhone');
+      return;
+    }
+    this.supplier.phone = formatPhone(this.supplier.phone);
     this.submitting.set(true);
     this.errorKey.set(null);
 

@@ -231,7 +231,7 @@
           @if (canSeeCost()) {
           @if (margin(p.cost, p.price); as m) {
           <mat-hint [class.text-red-600]="m.belowCost">
-            {{ (m.belowCost ? 'products.belowCost' : 'products.profit') | translate }}: {{ formatNumber(m.profit) }} ({{ m.percent }}%)
+            {{ (m.belowCost ? 'products.belowCost' : 'products.profit') | translate }}: {{ formatNumber(m.profit) }} · {{ 'products.markup' | translate }} {{ m.percent }}% · {{ 'products.margin' | translate }} {{ m.marginPercent }}%
           </mat-hint>
           }
           }
@@ -341,7 +341,7 @@
 
       <div class="pc-actions">
         <button mat-flat-button color="primary" type="submit" class="!h-12" [disabled]="submitting()">
-          <mat-icon>check</mat-icon>{{ 'common.save' | translate }}
+          <mat-icon [class.animate-spin]="submitting()">{{ submitting() ? 'autorenew' : 'check' }}</mat-icon>{{ (submitting() ? 'common.saving' : 'common.save') | translate }}
         </button>
         <a mat-button routerLink="/products/list">{{ 'common.cancel' | translate }}</a>
       </div>

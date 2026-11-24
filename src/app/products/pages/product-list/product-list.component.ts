@@ -1,3 +1,5 @@
+import { ActivatedRoute } from '@angular/router';
+import { MatMenuModule } from '@angular/material/menu';
 import { Component, computed, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -48,6 +50,7 @@ import { catchError, of } from 'rxjs';
     MatCardModule,
     MatIconModule,
     MatTooltipModule,
+    MatMenuModule,
     MatFormFieldModule,
     MatInputModule,
     MatDatepickerModule,
@@ -97,7 +100,8 @@ export class ProductListComponent {
   searchQuery = signal('');
   fromDate = signal<Date | null>(null);
   toDate = signal<Date | null>(null);
-  categoryFilter = signal<string | null>(null);
+  /** Opened from the categories page with ?category=<id>. */
+  categoryFilter = signal<string | null>(inject(ActivatedRoute).snapshot.queryParamMap.get('category'));
   stockFilter = signal<'all' | 'low' | 'out'>('all');
 
   summary = computed(() => {

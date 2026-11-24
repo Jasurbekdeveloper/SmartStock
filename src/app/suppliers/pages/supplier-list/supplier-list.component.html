@@ -48,6 +48,9 @@
           <td [attr.data-label]="'suppliers.address' | translate" class="px-4 py-3 text-gray-900 dark:text-white">{{ supplier.address }}</td>
           <td [attr.data-label]="'suppliers.balance' | translate" class="px-4 py-3 text-right money font-semibold" [class.text-debt]="(supplier.balance ?? 0) > 0">{{ (supplier.balance ?? 0) | currencyDisplay:0 }}</td>
           <td [attr.data-label]="'table.action' | translate" class="px-4 py-3 whitespace-nowrap" (click)="$event.stopPropagation()">
+            @if ((supplier.balance ?? 0) > 0) {
+            <a mat-stroked-button class="!mr-1" [routerLink]="['/suppliers', supplier.id]" [queryParams]="{ pay: 1 }"><mat-icon>payments</mat-icon>{{ 'suppliers.payDebt' | translate }}</a>
+            }
             <button mat-icon-button color="primary" [matTooltip]="'buttons.edit' | translate" (click)="editSupplier(supplier.id)">
               <mat-icon>edit</mat-icon>
             </button>

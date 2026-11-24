@@ -1,3 +1,5 @@
+import { SettingsService } from './settings.service';
+import { CategoryService } from './category.service';
 import { AuditLogService } from './audit-log.service';
 import type { AltUnit } from '../utils/alt-units-parser.util';
 import { Injectable, inject } from '@angular/core';
@@ -93,6 +95,8 @@ export class ProductService {
   private firestore = inject(FIRESTORE);
   private authService = inject(AuthService);
   private auditLog = inject(AuditLogService);
+  private categoryService = inject(CategoryService);
+  private settingsService = inject(SettingsService);
   private tenantService = inject(TenantService);
 
   getProducts(): Observable<Product[]> {
@@ -162,6 +166,14 @@ export class ProductService {
     const tenantId = requireTenantId(this.authService);
     await this.assertProductLimit(tenantId, products.length);
     await this.assertUniqueCodes(products);
+    // No own low-stock threshold → the store's default (Settings → till rules).
+    const defaultMin = this.settingsService.posPolicy().defaultMinQuantity;
+    if (defaultMin > 0) products = products.map((p) => (p.minQuantity ? p : { ...p, minQuantity: defaultMin }));
+    // Every product has a category: none chosen → "Boshqa".
+    if (products.some((p) => !p.categoryId)) {
+      const fallback = await this.categoryService.ensureDefaultCategory();
+      products = products.map((p) => (p.categoryId ? p : { ...p, categoryId: fallback }));
+    }
     const ids: string[] = [];
     // ≤ 2 writes per product (product + first batch), so 200 products stay under 500.
     for (let start = 0; start < products.length; start += 200) {

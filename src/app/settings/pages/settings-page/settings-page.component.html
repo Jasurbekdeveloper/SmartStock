@@ -137,6 +137,18 @@
             <span>so'm</span>
           </label>
           <p class="text-xs text-gray-500 dark:text-gray-400">{{ 'settings.returnPinAboveHint' | translate }}</p>
+          <label class="flex flex-wrap items-center gap-3 pt-2">
+            <span>{{ 'settings.defaultMinQuantity' | translate }}</span>
+            <input
+              type="number"
+              min="0"
+              step="1"
+              class="w-24 px-2 py-1.5 rounded-md border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-right"
+              [value]="pp.defaultMinQuantity"
+              (change)="setDefaultMin($any($event.target).value)"
+            />
+          </label>
+          <p class="text-xs text-gray-500 dark:text-gray-400">{{ 'settings.defaultMinQuantityHint' | translate }}</p>
         </section>
       </mat-tab>
 

@@ -379,6 +379,7 @@ html.dark table {
 
 .text-profit { color: var(--success); }
 .text-discount { color: var(--discount); }
+.text-warn { color: var(--warning); }
 
 /* ---------- POS additions (global so the component CSS stays inside its budget) ---------- */
 .pos-tile { container-type: inline-size; }

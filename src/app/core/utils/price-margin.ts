@@ -4,6 +4,8 @@
 export interface PriceMargin {
   profit: number;
   percent: number | null;
+  /** Margin: profit as a share of the selling price (10% markup = 9.1% margin). */
+  marginPercent?: number;
   belowCost: boolean;
 }
 
@@ -15,6 +17,7 @@ export function priceMargin(cost: number | null | undefined, price: number | nul
   return {
     profit,
     percent: Math.round((profit / c) * 1000) / 10,
+    marginPercent: Math.round((profit / p) * 1000) / 10,
     belowCost: p < c
   };
 }

@@ -22,7 +22,35 @@ export interface JournalRow {
 }
 
 /** Merges stock entries, sale lines and returned lines into one list, newest first. */
-export function buildStockJournal(entries: StockEntry[], sales: Sale[], returns: SaleReturn[]): JournalRow[] {
+export function buildStockJournal(entries: StockEntry[], sales: Sale[], returns: SaleReturn[], currentQty?: Map<string, number>): JournalRow[] {
+  const sorted = collectRows(entries, sales, returns);
+  if (currentQty) fillBeforeAfter(sorted, currentQty);
+  return sorted;
+}
+
+/**
+ * Sales and returns don't store the stock level: walk back from today's quantity,
+ * newest first, so every row shows before → after. A row that knows its own levels
+ * (deliveries, counts) resets the walk, so a gap in the history can't spread.
+ */
+function fillBeforeAfter(rows: JournalRow[], currentQty: Map<string, number>): void {
+  const level = new Map(currentQty);
+  for (const row of rows) {
+    if (row.previous !== undefined && row.next !== undefined) {
+      level.set(row.productId, row.previous);
+      continue;
+    }
+    const after = level.get(row.productId);
+    if (after === undefined) continue;
+    row.next = round3(after);
+    row.previous = round3(after - row.change);
+    level.set(row.productId, row.previous);
+  }
+}
+
+const round3 = (n: number) => Math.round(n * 1000) / 1000;
+
+function collectRows(entries: StockEntry[], sales: Sale[], returns: SaleReturn[]): JournalRow[] {
   const rows: JournalRow[] = [];
   for (const e of entries) {
     rows.push({

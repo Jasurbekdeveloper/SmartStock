@@ -1,5 +1,5 @@
 import { Injectable, inject } from '@angular/core';
-import { Observable, from } from 'rxjs';
+import { Observable, firstValueFrom, from } from 'rxjs';
 import { map } from 'rxjs/operators';
 import {
   addDoc,
@@ -9,6 +9,7 @@ import {
   orderBy,
   query,
   serverTimestamp,
+  setDoc,
   updateDoc
 } from 'firebase/firestore';
 import { FIRESTORE } from '../firebase/firebase.providers';
@@ -35,6 +36,9 @@ export interface CategoryInput {
   trackExpiry?: boolean;
 }
 
+export const DEFAULT_CATEGORY_NAME = 'Boshqa';
+const DEFAULT_CATEGORY_NAMES = ['boshqa', 'бошқа', 'другое', 'other'];
+
 @Injectable({
   providedIn: 'root'
 })
@@ -56,6 +60,16 @@ export class CategoryService {
     if (input.trackExpiry) data['trackExpiry'] = true;
 
     return from(addDoc(collection(this.firestore, 'categories'), data)).pipe(map(() => undefined));
+  }
+
+  /** Id of the store's "Boshqa" (Other) category, created on first use — a product
+   *  saved without a category lands there instead of nowhere. */
+  async ensureDefaultCategory(): Promise<string> {
+    const existing = (await firstValueFrom(this.getCategories())).find((c) => DEFAULT_CATEGORY_NAMES.includes(c.name.trim().toLowerCase()));
+    if (existing) return existing.id;
+    const ref = doc(collection(this.firestore, 'categories'));
+    await setDoc(ref, withTenant({ name: DEFAULT_CATEGORY_NAME, createdAt: serverTimestamp() }, requireTenantId(this.authService)));
+    return ref.id;
   }
 
   updateCategory(id: string, input: CategoryInput): Observable<void> {

@@ -24,7 +24,9 @@
     "back": "Back",
     "select": "Select",
     "confirmAction": "Confirm",
-    "all": "All"
+    "all": "All",
+    "saving": "Saving…",
+    "more": "More"
   },
   "tenant": {
     "backToHome": "Back to home",
@@ -221,7 +223,9 @@
     "packPrice": "Package price (optional)",
     "packBarcode": "Package barcode (optional)",
     "duplicateCode": "This barcode or SKU already belongs to another product: {{code}}",
-    "posPinned": "Pin to the front of “Popular” at the till"
+    "posPinned": "Pin to the front of “Popular” at the till",
+    "markup": "Markup",
+    "margin": "Margin"
   },
   "units": {
     "dona": "pcs",
@@ -248,7 +252,9 @@
     "variantAttributes": "Variant characteristics",
     "variantAttributesHint": "Suggested for new products, e.g. Volume, Power",
     "trackExpiry": "Track expiry dates",
-    "trackExpiryShort": "Expiry"
+    "trackExpiryShort": "Expiry",
+    "image": "Image",
+    "productCount": "Products"
   },
   "pos": {
     "title": "POS System",
@@ -422,7 +428,11 @@
     "lossValue": "Loss (at cost)",
     "countHint": "Scan the goods on the shelf: every scan adds 1. Only listed products change.",
     "countLinesHint": "Scan the counted goods or type the number.",
-    "countValue": "Difference (at cost)"
+    "countValue": "Difference (at cost)",
+    "countWhole": "Load a list",
+    "wholeWarehouse": "Whole warehouse",
+    "loadList": "Add products",
+    "countedOf": "Counted"
   },
   "sales": {
     "title": "Sales",
@@ -571,7 +581,8 @@
     "payment": "Payment",
     "paymentSaved": "Payment saved",
     "totalPaid": "Total paid",
-    "totalPayable": "Total owed to suppliers"
+    "totalPayable": "Total owed to suppliers",
+    "payDebt": "Pay debt"
   },
   "settings": {
     "title": "Settings",
@@ -603,7 +614,9 @@
     "cashierMaxDiscountHint": "Doesn't apply to roles that may change prices (manager, admin)",
     "storeTypeHint": "set by the super admin",
     "returnPinAbove": "Ask for PIN on returns above",
-    "returnPinAboveHint": "A cashier's return above this amount needs a manager PIN. 0 — never."
+    "returnPinAboveHint": "A cashier's return above this amount needs a manager PIN. 0 — never.",
+    "defaultMinQuantity": "Default minimum stock",
+    "defaultMinQuantityHint": "Applied to new products without their own minimum. 0 — none."
   },
   "statistics": {
     "title": "Statistics",
@@ -695,7 +708,8 @@
     "enterCategory": "Enter category",
     "description": "Description",
     "enterDescription": "Enter description",
-    "phone": "Phone"
+    "phone": "Phone",
+    "invalidPhone": "Invalid phone number: +998 90 123 45 67"
   },
   "auth": {
     "login": "Login",

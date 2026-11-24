@@ -1,3 +1,4 @@
+import { startOfDay } from '../../../core/utils/date-range';
 import { Component, computed, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterModule } from '@angular/router';
@@ -22,6 +23,10 @@ interface CustomerDebtSummary {
   totalRemaining: number;
   lastDebtDate: Date;
   lastDebtAmount: number;
+  /** Earliest due date among the open debts. */
+  nextDue?: Date;
+  /** Days past that date (0 when not overdue). */
+  overdueDays: number;
 }
 
 @Component({
@@ -66,10 +71,15 @@ export class DebtListComponent {
           customerPhone: customer?.phone ?? '',
           totalRemaining: debt.remainingAmount,
           lastDebtDate: debt.createdAt,
-          lastDebtAmount: debt.totalAmount
+          lastDebtAmount: debt.totalAmount,
+          nextDue: debt.remainingAmount > 0 && debt.dueDate ? new Date(debt.dueDate) : undefined,
+          overdueDays: 0
         });
       } else {
         existing.totalRemaining += debt.remainingAmount;
+        if (debt.remainingAmount > 0 && debt.dueDate && (!existing.nextDue || new Date(debt.dueDate) < existing.nextDue)) {
+          existing.nextDue = new Date(debt.dueDate);
+        }
         if (new Date(debt.createdAt) > new Date(existing.lastDebtDate)) {
           existing.lastDebtDate = debt.createdAt;
           existing.lastDebtAmount = debt.totalAmount;
@@ -77,8 +87,15 @@ export class DebtListComponent {
       }
     }
 
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    for (const s of byCustomer.values()) {
+      s.totalRemaining = Math.round(s.totalRemaining * 100) / 100;
+      s.overdueDays = s.nextDue && s.totalRemaining > 0 ? Math.max(0, Math.floor((today.getTime() - startOfDay(s.nextDue).getTime()) / 86_400_000)) : 0;
+    }
+    // Overdue first (longest first), then the newest debts.
     return Array.from(byCustomer.values()).sort(
-      (a, b) => new Date(b.lastDebtDate).getTime() - new Date(a.lastDebtDate).getTime()
+      (a, b) => b.overdueDays - a.overdueDays || new Date(b.lastDebtDate).getTime() - new Date(a.lastDebtDate).getTime()
     );
   });
 
@@ -92,6 +109,19 @@ export class DebtListComponent {
   });
 
   pagination = createPagination(this.filteredSummaries);
+
+  /** Totals of the list: owed by customers, and advances (overpaid) the store holds. */
+  totals = computed(() => {
+    let owed = 0;
+    let advance = 0;
+    let overdue = 0;
+    for (const s of this.filteredSummaries()) {
+      if (s.totalRemaining > 0) owed += s.totalRemaining;
+      else advance -= s.totalRemaining;
+      if (s.overdueDays > 0) overdue++;
+    }
+    return { owed, advance, overdue, count: this.filteredSummaries().length };
+  });
 
   onSearchChange(value: string) {
     this.searchQuery.set(value);

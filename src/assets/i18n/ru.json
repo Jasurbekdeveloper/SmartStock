@@ -26,7 +26,8 @@
     "confirmAction": "Подтвердить",
     "all": "Все",
     "saving": "Сохранение…",
-    "more": "Ещё"
+    "more": "Ещё",
+    "total": "Итого"
   },
   "tenant": {
     "backToHome": "На главную",
@@ -347,7 +348,8 @@
     "fixShortage": "В красных строках не хватает остатка — уменьшите количество",
     "hideKeypad": "Скрыть клавиатуру",
     "debtAfterSale": "После продажи",
-    "creditLimit": "Лимит"
+    "creditLimit": "Лимит",
+    "debt": "В долг"
   },
   "stock": {
     "title": "Управление запасами",
@@ -457,7 +459,8 @@
     "receiptThanks": "Спасибо за покупку!",
     "nonFiscalReceipt": "Товарный чек · не фискальный",
     "receiptCopy": "Копия · не фискальный чек",
-    "printCopy": "Печать копии"
+    "printCopy": "Печать копии",
+    "totalCount": "Всего"
   },
   "shifts": {
     "title": "Управление сменами",
@@ -537,7 +540,10 @@
     "openDebts": "долг(ов)",
     "otherCustomer": "Другой клиент",
     "overpayCapped": "Больше суммы долга — будет принята только сумма долга",
-    "payAll": "Всё"
+    "payAll": "Всё",
+    "advance": "Аванс",
+    "overdueDays": "Просрочено дней",
+    "overdueCustomers": "Просроченных клиентов"
   },
   "customers": {
     "title": "Клиенты",
@@ -552,7 +558,9 @@
     "purchaseHistory": "История покупок",
     "noPurchases": "Пока нет покупок",
     "deleteConfirm": "Вы уверены, что хотите удалить этого клиента?",
-    "noCustomersFound": "Клиенты не найдены"
+    "noCustomersFound": "Клиенты не найдены",
+    "purchases": "Покупки (6 мес.)",
+    "lastVisit": "Последний визит"
   },
   "suppliers": {
     "title": "Поставщики",
@@ -677,7 +685,8 @@
     "attnExpired": "Просрочено",
     "attnExpiring": "Срок истекает",
     "attnOverdue": "Просроченные долги",
-    "shortcuts": "Быстрые действия"
+    "shortcuts": "Быстрые действия",
+    "refunds": "Возвраты"
   },
   "table": {
     "saleId": "ID продажи",
@@ -1403,7 +1412,8 @@
     "needOpenShift": "Чтобы записать операцию, откройте смену в POS",
     "noMovements": "Операций нет",
     "noMovementsHint": "Инкассации, размен и расходы из кассы появятся здесь и попадут в Z-отчёт смены.",
-    "insufficientCash": "В кассе недостаточно средств"
+    "insufficientCash": "В кассе недостаточно средств",
+    "expensesAndLosses": "Расходы и списания"
   },
   "expiry": {
     "expiredWarning": "срок годности истёк!",
@@ -1603,5 +1613,11 @@
     "discountReason": "Скидка больше лимита кассира",
     "approvedBy": "Скидку подтвердил",
     "returnReason": "Сумма возврата выше лимита"
+  },
+  "receipt": {
+    "cartDiscountShare": "Доля общей скидки",
+    "linePaid": "Оплачено",
+    "returned": "Возвращено",
+    "netTotal": "Итого после возврата"
   }
 }

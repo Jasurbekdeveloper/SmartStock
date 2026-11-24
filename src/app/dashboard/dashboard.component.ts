@@ -8,7 +8,7 @@ import { MatTooltipModule } from '@angular/material/tooltip';
 import { RouterModule } from '@angular/router';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { catchError, of } from 'rxjs';
-import { Sale, SalesService, saleCardIn, saleCashIn, saleNetProfit, saleNetTotal } from '../core/services/sales.service';
+import { Sale, SaleReturn, SalesService, saleCardIn, saleCashIn, saleNetProfit, saleNetTotal } from '../core/services/sales.service';
 import { roundMoney } from '../core/utils/pos-math';
 import { Product, ProductService } from '../core/services/product.service';
 import { SettingsService } from '../core/services/settings.service';
@@ -107,16 +107,26 @@ export class DashboardComponent implements OnInit {
   });
   todayNetProfit = computed(() => this.todaySales().reduce((sum, s) => sum + saleNetProfit(s), 0));
 
+  private todayReturns = toSignal(
+    inject(SalesService)
+      .getReturnsSince(new Date(new Date().setHours(0, 0, 0, 0)))
+      .pipe(catchError(() => of([] as SaleReturn[]))),
+    { initialValue: [] as SaleReturn[] }
+  );
+
   todayPayments = computed(() => {
     const sales = this.todaySales();
     const cash = sales.reduce((s, x) => s + saleCashIn(x), 0);
     const card = sales.reduce((s, x) => s + saleCardIn(x), 0);
     const debt = sales.reduce((s, x) => s + (x.debtAmount ?? 0), 0);
+    // Money given back today (returns), shown against the same scale.
+    const refunds = this.todayReturns().reduce((s, r) => s + (r.refundAmount ?? 0), 0);
     const total = cash + card + debt || 1;
     return [
       { key: 'pos.cash', value: cash, pct: (cash / total) * 100, bar: 'var(--success)' },
       { key: 'pos.card', value: card, pct: (card / total) * 100, bar: 'var(--info)' },
-      { key: 'pos.debit', value: debt, pct: (debt / total) * 100, bar: 'var(--warning)' }
+      { key: 'pos.debit', value: debt, pct: (debt / total) * 100, bar: 'var(--warning)' },
+      { key: 'dashboard.refunds', value: -refunds, pct: (refunds / total) * 100, bar: 'var(--danger)' }
     ];
   });
 

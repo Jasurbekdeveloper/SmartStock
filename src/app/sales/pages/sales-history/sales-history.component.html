@@ -1,6 +1,10 @@
 <div class="space-y-6">
   <div class="flex justify-between items-center">
-    <h1 class="page-title">{{ 'sales.salesHistory' | translate }}</h1>
+    <div>
+      <h1 class="page-title">{{ 'sales.salesHistory' | translate }}</h1>
+      <!-- All sales in the filter, not just this page (statistics counts the same set). -->
+      <p class="page-subtitle">{{ 'sales.totalCount' | translate }}: <b>{{ filteredSales().length }}</b> · <b class="money">{{ filteredTotal() | currencyDisplay:0 }}</b></p>
+    </div>
     <button mat-flat-button color="primary" (click)="exportToCSV()">
       <mat-icon>download</mat-icon>
       {{ 'sales.exportCSV' | translate }}

@@ -26,7 +26,8 @@
     "confirmAction": "Confirm",
     "all": "All",
     "saving": "Saving…",
-    "more": "More"
+    "more": "More",
+    "total": "Total"
   },
   "tenant": {
     "backToHome": "Back to home",
@@ -347,7 +348,8 @@
     "fixShortage": "Red lines exceed the stock — lower the quantity",
     "hideKeypad": "Hide keypad",
     "debtAfterSale": "After this sale",
-    "creditLimit": "Limit"
+    "creditLimit": "Limit",
+    "debt": "Debt"
   },
   "stock": {
     "title": "Stock Management",
@@ -457,7 +459,8 @@
     "receiptThanks": "Thank you for your purchase!",
     "nonFiscalReceipt": "Sales receipt · not a fiscal receipt",
     "receiptCopy": "Copy · not a fiscal receipt",
-    "printCopy": "Print copy"
+    "printCopy": "Print copy",
+    "totalCount": "Total"
   },
   "shifts": {
     "title": "Shift Management",
@@ -537,7 +540,10 @@
     "openDebts": "open debts",
     "otherCustomer": "Other customer",
     "overpayCapped": "More than owed — only the debt is taken",
-    "payAll": "All of it"
+    "payAll": "All of it",
+    "advance": "Advance",
+    "overdueDays": "Days overdue",
+    "overdueCustomers": "Overdue customers"
   },
   "customers": {
     "title": "Customers",
@@ -552,7 +558,9 @@
     "purchaseHistory": "Purchase History",
     "noPurchases": "No purchases yet",
     "deleteConfirm": "Are you sure you want to delete this customer?",
-    "noCustomersFound": "No customers found"
+    "noCustomersFound": "No customers found",
+    "purchases": "Purchases (6 mo)",
+    "lastVisit": "Last visit"
   },
   "suppliers": {
     "title": "Suppliers",
@@ -677,7 +685,8 @@
     "attnExpired": "Expired",
     "attnExpiring": "Expiring soon",
     "attnOverdue": "Overdue debts",
-    "shortcuts": "Shortcuts"
+    "shortcuts": "Shortcuts",
+    "refunds": "Refunds"
   },
   "table": {
     "saleId": "Sale ID",
@@ -1403,7 +1412,8 @@
     "needOpenShift": "Open a shift in the POS to record cash in / out",
     "noMovements": "No cash movements",
     "noMovementsHint": "Collections, float top-ups and till expenses show up here and in the shift's Z-report.",
-    "insufficientCash": "Not enough cash in the drawer"
+    "insufficientCash": "Not enough cash in the drawer",
+    "expensesAndLosses": "Expenses and write-offs"
   },
   "expiry": {
     "expiredWarning": "expired!",
@@ -1603,5 +1613,11 @@
     "discountReason": "Discount over the cashier's limit",
     "approvedBy": "Discount approved by",
     "returnReason": "Return amount is above the limit"
+  },
+  "receipt": {
+    "cartDiscountShare": "Share of ticket discount",
+    "linePaid": "Paid",
+    "returned": "Returned",
+    "netTotal": "Net total"
   }
 }

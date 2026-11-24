@@ -158,7 +158,7 @@
           <tbody>
             @for (sale of recentSales(); track sale.id) {
             <tr class="border-b dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-700">
-              <td class="px-4 py-2 text-gray-900 dark:text-white">{{ sale.id }}</td>
+              <td class="px-4 py-2 text-gray-900 dark:text-white"><a class="font-mono text-brand-600 dark:text-brand-400 hover:underline" [routerLink]="['/sales', sale.id]">№ {{ sale.receiptNo || sale.id.slice(0, 8) }}</a></td>
               <td class="px-4 py-2 font-semibold text-gray-900 dark:text-white">{{ sale.total | currencyDisplay }}</td>
               <td class="px-4 py-2 text-gray-900 dark:text-white">{{ sale.createdAt | date: 'dd.MM.yyyy HH:mm' }}</td>
             </tr>

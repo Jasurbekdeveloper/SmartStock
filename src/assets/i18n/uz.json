@@ -26,7 +26,8 @@
     "confirmAction": "Tasdiqlash",
     "all": "Hammasi",
     "saving": "Saqlanmoqda…",
-    "more": "Ko'proq"
+    "more": "Ko'proq",
+    "total": "Jami"
   },
   "tenant": {
     "backToHome": "Bosh sahifaga qaytish",
@@ -347,7 +348,8 @@
     "fixShortage": "Qizil qatorlarda qoldiq yetmaydi — miqdorni kamaytiring",
     "hideKeypad": "Klaviaturani yashirish",
     "debtAfterSale": "Sotuvdan keyin",
-    "creditLimit": "Limit"
+    "creditLimit": "Limit",
+    "debt": "Nasiya"
   },
   "stock": {
     "title": "Qoldiq boshqaruvi",
@@ -457,7 +459,8 @@
     "receiptThanks": "Xaridingiz uchun rahmat!",
     "nonFiscalReceipt": "Savdo cheki · fiskal chek emas",
     "receiptCopy": "Nusxa · fiskal chek emas",
-    "printCopy": "Nusxasini chop etish"
+    "printCopy": "Nusxasini chop etish",
+    "totalCount": "Jami"
   },
   "shifts": {
     "title": "Smena boshqaruvi",
@@ -537,7 +540,10 @@
     "openDebts": "ta qarz",
     "otherCustomer": "Boshqa mijoz",
     "overpayCapped": "Qarzdan ko'p kiritildi — faqat qarz miqdori qabul qilinadi",
-    "payAll": "Hammasini"
+    "payAll": "Hammasini",
+    "advance": "Avans",
+    "overdueDays": "Kechikkan kun",
+    "overdueCustomers": "Muddati o'tgan mijozlar"
   },
   "customers": {
     "title": "Mijozlar",
@@ -552,7 +558,9 @@
     "purchaseHistory": "Xarid tarixi",
     "noPurchases": "Hali xaridlar yo'q",
     "deleteConfirm": "Ushbu mijozni o'chirishga ishonchingiz komilmi?",
-    "noCustomersFound": "Mijozlar topilmadi"
+    "noCustomersFound": "Mijozlar topilmadi",
+    "purchases": "Xaridlar (6 oy)",
+    "lastVisit": "Oxirgi tashrif"
   },
   "suppliers": {
     "title": "Ta'minotchilar",
@@ -677,7 +685,8 @@
     "attnExpired": "Muddati o'tgan",
     "attnExpiring": "Muddati tugayapti",
     "attnOverdue": "Muddati o'tgan qarz",
-    "shortcuts": "Tezkor amallar"
+    "shortcuts": "Tezkor amallar",
+    "refunds": "Qaytarishlar"
   },
   "table": {
     "saleId": "Sotuv ID",
@@ -1403,7 +1412,8 @@
     "needOpenShift": "Kassa amalini yozish uchun POS'da smena oching",
     "noMovements": "Kassa amallari yo'q",
     "noMovementsHint": "Inkassatsiya, maydalik qo'shish yoki kassadan xarajat qilinganda shu yerda ko'rinadi va smena hisobotiga kiradi.",
-    "insufficientCash": "Kassada mablag' yetarli emas"
+    "insufficientCash": "Kassada mablag' yetarli emas",
+    "expensesAndLosses": "Xarajatlar va hisobdan chiqarish"
   },
   "expiry": {
     "expiredWarning": "yaroqlilik muddati o'tgan!",
@@ -1603,5 +1613,11 @@
     "discountReason": "Chegirma kassir limitidan katta",
     "approvedBy": "Chegirmani tasdiqlagan",
     "returnReason": "Qaytarish summasi limitdan katta"
+  },
+  "receipt": {
+    "cartDiscountShare": "Umumiy chegirma ulushi",
+    "linePaid": "To'langan",
+    "returned": "Qaytarildi",
+    "netTotal": "Sof jami"
   }
 }

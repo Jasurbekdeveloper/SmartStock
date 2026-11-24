@@ -30,6 +30,8 @@
           <th class="px-4 py-3 text-left text-gray-900 dark:text-white">{{ 'customers.phone' | translate }}</th>
           <th class="px-4 py-3 text-left text-gray-900 dark:text-white">{{ 'customers.address' | translate }}</th>
           <th class="px-4 py-3 text-left text-gray-900 dark:text-white">{{ 'customers.creditLimit' | translate }}</th>
+          <th class="px-4 py-3 text-right text-gray-900 dark:text-white" [title]="purchaseDays + ' kun'">{{ 'customers.purchases' | translate }}</th>
+          <th class="px-4 py-3 text-left text-gray-900 dark:text-white">{{ 'customers.lastVisit' | translate }}</th>
           <th class="px-4 py-3 text-left text-gray-900 dark:text-white">{{ 'table.action' | translate }}</th>
         </tr>
       </thead>
@@ -46,6 +48,9 @@
               —
             }
           </td>
+          @let pur = purchases().get(customer.id);
+          <td [attr.data-label]="'customers.purchases' | translate" class="px-4 py-3 text-right money">{{ pur ? (pur.total | currencyDisplay:0) : '—' }}</td>
+          <td [attr.data-label]="'customers.lastVisit' | translate" class="px-4 py-3 whitespace-nowrap">{{ pur ? (pur.last | date: 'dd.MM.yyyy') : '—' }}</td>
           <td [attr.data-label]="'table.action' | translate" class="px-4 py-3 whitespace-nowrap" (click)="$event.stopPropagation()">
             <button mat-icon-button color="primary" [matTooltip]="'buttons.edit' | translate" (click)="editCustomer(customer.id)">
               <mat-icon>edit</mat-icon>

@@ -22,7 +22,7 @@
       <p class="pl-hero__sub">
         {{ 'finance.netMargin' | translate }} <b>{{ r.netMargin * 100 | number: '1.0-1' }}%</b>
         @if (delta(netPick); as d) {
-        <span class="pl-chip" [class.pl-chip--up]="d >= 0">{{ d >= 0 ? '▲' : '▼' }} {{ (d * 100) | number: '1.0-0' }}%</span>
+        <span class="pl-chip" [class.pl-chip--up]="d >= 0" [title]="'finance.vsPrevious' | translate">{{ d >= 0 ? '▲' : '▼' }} {{ (d * 100) | number: '1.0-0' }}% <span class="font-normal opacity-80">{{ 'finance.vsPrevious' | translate }}</span></span>
         }
       </p>
     </div>
@@ -61,7 +61,7 @@
       <p class="stat__foot">{{ 'finance.avgReceipt' | translate }} <span class="money">{{ r.avgReceipt | currencyDisplay:0 }}</span></p>
     </div>
     <div class="stat">
-      <p class="stat__label">{{ 'finance.totalExpenses' | translate }}</p>
+      <p class="stat__label">{{ 'finance.expensesAndLosses' | translate }}</p>
       <p class="stat__value money">{{ r.expensesTotal | currencyDisplay:0 }}</p>
       @if (delta(expensePick); as d) { <p class="stat__foot"><span class="font-semibold" [class.text-loss]="d > 0" [class.text-profit]="d <= 0">{{ d >= 0 ? '▲' : '▼' }} {{ (d * 100) | number: '1.0-0' }}%</span> {{ 'finance.vsPrevious' | translate }}</p> }
     </div>
@@ -95,7 +95,7 @@
             {{ row.kind === 'minus' ? '−' : '' }}{{ row.value | currencyDisplay:0 }}
           </span>
         </div>
-        @if (row.key === 'finance.totalExpenses') {
+        @if (row.key === 'finance.expensesAndLosses') {
         @for (c of r.expensesByCategory; track c.category) {
         <div class="pl-row pl-row--detail">
           <span class="flex items-center gap-2"><mat-icon class="!w-4 !h-4 !text-base">{{ icons[c.category] }}</mat-icon>{{ 'finance.cat.' + c.category | translate }}</span>

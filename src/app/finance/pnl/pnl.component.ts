@@ -88,10 +88,10 @@ export class PnlComponent {
   }
 
   /** Daily rows, or monthly ones for spans over two months. */
-  trend = computed<PnlDay[]>(() => {
+  private trendData = computed<{ rows: PnlDay[]; monthly: boolean }>(() => {
     const { from, to } = this.range();
     const days = pnlByDay(this.current().sales, this.current().expenses, from, to);
-    if (days.length <= 62) return days;
+    if (days.length <= 62) return { rows: days, monthly: false };
     const byMonth = new Map<string, PnlDay>();
     for (const d of days) {
       const key = `${d.date.getFullYear()}-${d.date.getMonth()}`;
@@ -102,10 +102,12 @@ export class PnlComponent {
       row.netProfit += d.netProfit;
       byMonth.set(key, row);
     }
-    return [...byMonth.values()];
+    return { rows: [...byMonth.values()], monthly: true };
   });
-
-  private monthly = computed(() => this.trend().length > 0 && this.trend().length !== Math.round((this.range().to.getTime() - this.range().from.getTime()) / 86_400_000) + 1);
+  trend = computed(() => this.trendData().rows);
+  /** Bucketing is decided where the rows are built: guessing it from the row count
+   *  labelled every day of a short range "Nov". */
+  private monthly = computed(() => this.trendData().monthly);
 
   chartData = computed<ChartConfiguration<'bar'>['data']>(() => {
     const rows = this.trend();
@@ -123,7 +125,8 @@ export class PnlComponent {
           backgroundColor: '#2563eb',
           borderWidth: 2.5,
           pointRadius: rows.length > 40 ? 0 : 3,
-          tension: 0.35,
+          // Straight segments: a smoothed curve dipped below zero between positive days.
+          tension: 0,
           order: 1
         }
       ]
@@ -157,7 +160,7 @@ export class PnlComponent {
     }
     rows.push({ key: 'finance.cogs', value: r.cogs, kind: 'minus', hint: 'finance.cogsHint' });
     rows.push({ key: 'finance.grossProfit', value: r.grossProfit, kind: 'subtotal' });
-    rows.push({ key: 'finance.totalExpenses', value: r.expensesTotal, kind: 'minus' });
+    rows.push({ key: 'finance.expensesAndLosses', value: r.expensesTotal, kind: 'minus' });
     rows.push({ key: 'finance.netProfit', value: r.netProfit, kind: 'total' });
     return rows;
   });

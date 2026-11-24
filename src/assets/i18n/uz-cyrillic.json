@@ -26,7 +26,8 @@
     "confirmAction": "Тасдиқлаш",
     "all": "Ҳаммаси",
     "saving": "Сақланмоқда…",
-    "more": "Кўпроқ"
+    "more": "Кўпроқ",
+    "total": "Жами"
   },
   "tenant": {
     "backToHome": "Бош саҳифага қайтиш",
@@ -347,7 +348,8 @@
     "fixShortage": "Қизил қаторларда қолдиқ етмайди — миқдорни камайтиринг",
     "hideKeypad": "Клавиатурани яшириш",
     "debtAfterSale": "Сотувдан кейин",
-    "creditLimit": "Лимит"
+    "creditLimit": "Лимит",
+    "debt": "Насия"
   },
   "stock": {
     "title": "Қолдиқ бошқаруви",
@@ -457,7 +459,8 @@
     "receiptThanks": "Харидингиз учун раҳмат!",
     "nonFiscalReceipt": "Савдо чеки · фискал чек эмас",
     "receiptCopy": "Нусха · фискал чек эмас",
-    "printCopy": "Нусхасини чоп этиш"
+    "printCopy": "Нусхасини чоп этиш",
+    "totalCount": "Жами"
   },
   "shifts": {
     "title": "Смена бошқаруви",
@@ -537,7 +540,10 @@
     "openDebts": "та қарз",
     "otherCustomer": "Бошқа мижоз",
     "overpayCapped": "Қарздан кўп киритилди — фақат қарз миқдори қабул қилинади",
-    "payAll": "Ҳаммасини"
+    "payAll": "Ҳаммасини",
+    "advance": "Аванс",
+    "overdueDays": "Кечиккан кун",
+    "overdueCustomers": "Муддати ўтган мижозлар"
   },
   "customers": {
     "title": "Мижозлар",
@@ -552,7 +558,9 @@
     "purchaseHistory": "Харид тарихи",
     "noPurchases": "Ҳали харидлар йўқ",
     "deleteConfirm": "Ушбу мижозни ўчиришга ишончингиз комилми?",
-    "noCustomersFound": "Мижозлар топилмади"
+    "noCustomersFound": "Мижозлар топилмади",
+    "purchases": "Харидлар (6 ой)",
+    "lastVisit": "Охирги ташриф"
   },
   "suppliers": {
     "title": "Таъминотчилар",
@@ -677,7 +685,8 @@
     "attnExpired": "Муддати ўтган",
     "attnExpiring": "Муддати тугаяпти",
     "attnOverdue": "Муддати ўтган қарз",
-    "shortcuts": "Тезкор амаллар"
+    "shortcuts": "Тезкор амаллар",
+    "refunds": "Қайтаришлар"
   },
   "table": {
     "saleId": "Сотувning ID",
@@ -1403,7 +1412,8 @@
     "needOpenShift": "Касса амалини ёзиш учун POS'да смена очинг",
     "noMovements": "Касса амаллари йўқ",
     "noMovementsHint": "Инкассация, майдалик қўшиш ёки кассадан харажат қилинганда шу ерда кўринади ва смена ҳисоботига киради.",
-    "insufficientCash": "Кассада маблағ етарли эмас"
+    "insufficientCash": "Кассада маблағ етарли эмас",
+    "expensesAndLosses": "Харажатлар ва ҳисобдан чиқариш"
   },
   "expiry": {
     "expiredWarning": "яроқлилик муддати ўтган!",
@@ -1603,5 +1613,11 @@
     "discountReason": "Чегирма кассир лимитидан катта",
     "approvedBy": "Чегирмани тасдиқлаган",
     "returnReason": "Қайтариш суммаси лимитдан катта"
+  },
+  "receipt": {
+    "cartDiscountShare": "Умумий чегирма улуши",
+    "linePaid": "Тўланган",
+    "returned": "Қайтарилди",
+    "netTotal": "Соф жами"
   }
 }

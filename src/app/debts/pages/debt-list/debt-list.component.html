@@ -20,6 +20,7 @@
         <tr>
           <th class="px-4 py-3 text-left text-gray-900 dark:text-white">{{ 'debts.customer' | translate }}</th>
           <th class="px-4 py-3 text-left text-gray-900 dark:text-white">{{ 'debts.totalOwed' | translate }}</th>
+          <th class="px-4 py-3 text-left text-gray-900 dark:text-white">{{ 'debts.dueDate' | translate }}</th>
           <th class="px-4 py-3 text-left text-gray-900 dark:text-white">{{ 'debts.lastDebt' | translate }}</th>
         </tr>
       </thead>
@@ -35,8 +36,21 @@
             <p class="text-sm text-gray-500 dark:text-gray-400">{{ summary.customerPhone }}</p>
             }
           </td>
-          <td [attr.data-label]="'debts.totalOwed' | translate" class="px-4 py-3 font-semibold" [class.text-debt]="summary.totalRemaining > 0" [class.text-green-600]="summary.totalRemaining === 0" [class.dark:text-green-400]="summary.totalRemaining === 0">
+          <td [attr.data-label]="'debts.totalOwed' | translate" class="px-4 py-3 font-semibold money" [class.text-debt]="summary.totalRemaining > 0" [class.text-muted]="summary.totalRemaining === 0" [class.text-info]="summary.totalRemaining < 0">
+            @if (summary.totalRemaining < 0) {
+            <!-- Paid more than owed: the store holds an advance, not a negative debt. -->
+            <span class="badge badge--blue !py-0 mr-1">{{ 'debts.advance' | translate }}</span>{{ -summary.totalRemaining | currencyDisplay }}
+            } @else {
             {{ summary.totalRemaining | currencyDisplay }}
+            }
+          </td>
+          <td [attr.data-label]="'debts.dueDate' | translate" class="px-4 py-3 whitespace-nowrap">
+            @if (summary.nextDue && summary.totalRemaining > 0) {
+            <p>{{ summary.nextDue | date: 'dd.MM.yyyy' }}</p>
+            @if (summary.overdueDays > 0) {
+            <span class="badge badge--red !py-0">{{ 'debts.overdueDays' | translate }}: {{ summary.overdueDays }}</span>
+            }
+            } @else { <span class="text-muted">—</span> }
           </td>
           <td [attr.data-label]="'debts.lastDebt' | translate" class="px-4 py-3 text-gray-900 dark:text-white">
             <p>{{ summary.lastDebtAmount | currencyDisplay }}</p>
@@ -45,6 +59,20 @@
         </tr>
         }
       </tbody>
+      @if (filteredSummaries().length > 0) {
+      @let t = totals();
+      <tfoot>
+        <tr class="bg-gray-50 dark:bg-gray-800 font-semibold">
+          <td class="px-4 py-3" [attr.data-label]="'common.total' | translate">{{ 'common.total' | translate }}: {{ t.count }}</td>
+          <td class="px-4 py-3 money text-debt" [attr.data-label]="'debts.totalOwed' | translate">
+            {{ t.owed | currencyDisplay }}
+            @if (t.advance > 0) { <span class="block text-xs font-normal text-info">{{ 'debts.advance' | translate }}: {{ t.advance | currencyDisplay }}</span> }
+          </td>
+          <td class="px-4 py-3" [attr.data-label]="'debts.dueDate' | translate">@if (t.overdue > 0) { <span class="badge badge--red">{{ 'debts.overdueCustomers' | translate }}: {{ t.overdue }}</span> }</td>
+          <td class="px-4 py-3"></td>
+        </tr>
+      </tfoot>
+      }
     </table>
     </div>
     @if (filteredSummaries().length === 0) {

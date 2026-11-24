@@ -5,7 +5,7 @@ import { ActivatedRoute } from '@angular/router';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
-import { SalesService, Sale, saleCardIn, saleCashIn } from '../../../core/services/sales.service';
+import { SalesService, Sale, saleCardIn, saleCashIn, saleNetTotal } from '../../../core/services/sales.service';
 import { DebtService } from '../../../core/services/debt.service';
 import {
   DEFAULT_RECEIPT_PAPER_WIDTH,
@@ -37,6 +37,7 @@ export class ReceiptComponent implements OnInit {
   private document = inject(DOCUMENT);
 
   sale = signal<Sale | null>(null);
+  netTotal = saleNetTotal;
   customers = toSignal(this.debtService.getCustomers(), { initialValue: [] });
 
   /** `null` until `settings/general` has been saved at least once — both signals below

@@ -1,3 +1,4 @@
+import { RouterModule } from '@angular/router';
 import { Component, computed, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -53,7 +54,7 @@ const CHART_COLORS = ['#16a593', '#2563eb', '#f59e0b', '#8b5cf6', '#ef4444', '#0
 @Component({
   selector: 'app-statistics',
   standalone: true,
-  imports: [
+  imports: [RouterModule,
     CommonModule,
     FormsModule,
     TranslatePipe,
@@ -187,7 +188,10 @@ export class StatisticsComponent {
     return Array.from(stats.values()).sort((a, b) => b.amount - a.amount);
   });
 
-  topPaymentMethod = computed(() => this.paymentMethodBreakdown()[0]?.method ?? 'N/A');
+  topPaymentMethod = computed(() => {
+    const method = this.paymentMethodBreakdown()[0]?.method;
+    return method ? this.translation.translate(`pos.${method}`) : '—';
+  });
 
   /** One row per calendar month that has at least one sale, most recent first. */
   monthlyReport = computed<MonthlyReportRow[]>(() => {
@@ -222,8 +226,12 @@ export class StatisticsComponent {
         }
       }
     }
+    // Today's name, not the one snapshotted on old receipts ("sement 400" → "Sement M400").
+    const names = new Map(this.products().map((p) => [p.id, p.name]));
+    for (const [id, row] of byProduct) row.productName = names.get(id) ?? row.productName;
     return Array.from(byProduct.values())
-      .sort((a, b) => b.quantity - a.quantity)
+      // By money taken: 100 boxes of matches must not outrank one fridge.
+      .sort((a, b) => b.revenue - a.revenue)
       .slice(0, 10);
   });
 
@@ -265,7 +273,7 @@ export class StatisticsComponent {
     const label = this.translation.translate('statistics.revenue');
 
     if (sales.length === 0) {
-      return { labels: [], datasets: [{ data: [], label, borderColor: CHART_COLORS[0], backgroundColor: CHART_COLORS[0] + '33', fill: true, tension: 0.3 }] };
+      return { labels: [], datasets: [{ data: [], label, borderColor: CHART_COLORS[0], backgroundColor: CHART_COLORS[0] + '33', fill: true, tension: 0 }] };
     }
 
     const timestamps = sales.map((s) => new Date(s.createdAt).getTime());
@@ -291,7 +299,7 @@ export class StatisticsComponent {
           borderColor: CHART_COLORS[0],
           backgroundColor: CHART_COLORS[0] + '33',
           fill: true,
-          tension: 0.3
+          tension: 0
         }
       ]
     };

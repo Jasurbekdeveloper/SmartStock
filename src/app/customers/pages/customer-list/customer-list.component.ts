@@ -1,3 +1,7 @@
+import { catchError, of } from 'rxjs';
+import { Sale, SalesService, saleNetTotal } from '../../../core/services/sales.service';
+import { daysAgo } from '../../../core/utils/date-range';
+
 import { Component, computed, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -18,6 +22,9 @@ import { CurrencyDisplayPipe } from '../../../core/pipes/currency-display.pipe';
 import { ConfirmDialogComponent } from '../../../shared/components/confirm-dialog/confirm-dialog.component';
 import { createPagination } from '../../../core/utils/pagination';
 import { normalizeForSearch } from '../../../core/utils/uzbek-transliteration';
+
+/** How far back the list looks for purchases and last visits. */
+const PURCHASE_DAYS = 180;
 
 @Component({
   selector: 'app-customer-list',
@@ -46,6 +53,23 @@ export class CustomerListComponent {
   private dialog = inject(MatDialog);
 
   customers = toSignal(this.customerService.getCustomers(), { initialValue: [] });
+  private sales = toSignal(inject(SalesService).getSalesInRange(daysAgo(PURCHASE_DAYS)).pipe(catchError(() => of([] as Sale[]))), {
+    initialValue: [] as Sale[]
+  });
+  readonly purchaseDays = PURCHASE_DAYS;
+  /** Per customer: money spent (net of returns) and the last visit, over PURCHASE_DAYS. */
+  purchases = computed(() => {
+    const map = new Map<string, { total: number; last: Date }>();
+    for (const s of this.sales()) {
+      if (!s.customerId) continue;
+      const row = map.get(s.customerId) ?? { total: 0, last: new Date(0) };
+      row.total += saleNetTotal(s);
+      const at = new Date(s.createdAt);
+      if (at > row.last) row.last = at;
+      map.set(s.customerId, row);
+    }
+    return map;
+  });
 
   searchQuery = signal('');
 

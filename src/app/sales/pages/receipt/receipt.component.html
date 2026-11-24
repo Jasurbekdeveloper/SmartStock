@@ -38,6 +38,11 @@
     @if (item.discount && item.discount > 0) {
     <div class="receipt__row receipt__row--muted"><span>{{ 'pos.discount' | translate }}</span><span>-{{ item.discount | sum: 2 }}</span></div>
     }
+    @if (sale.discount && item.finalTotal !== undefined && item.total - item.finalTotal > 0.5) {
+    <!-- The ticket discount spread over the lines: what this line really cost. -->
+    <div class="receipt__row receipt__row--muted"><span>{{ 'receipt.cartDiscountShare' | translate }}</span><span>-{{ item.total - item.finalTotal | sum: 2 }}</span></div>
+    <div class="receipt__row"><span>{{ 'receipt.linePaid' | translate }}</span><span>{{ item.finalTotal | sum: 2 }}</span></div>
+    }
   </div>
   }
 
@@ -57,6 +62,16 @@
     <span>{{ 'pos.toPay' | translate }}</span>
     <span>{{ sale.total | currencyDisplay }}</span>
   </div>
+  @if ((sale.refundedAmount ?? 0) > 0 || (sale.debtReturned ?? 0) > 0) {
+  <div class="receipt__row receipt__row--muted">
+    <span>{{ 'receipt.returned' | translate }}</span>
+    <span>-{{ (sale.refundedAmount ?? 0) + (sale.debtReturned ?? 0) | currencyDisplay }}</span>
+  </div>
+  <div class="receipt__row receipt__row--total">
+    <span>{{ 'receipt.netTotal' | translate }}</span>
+    <span>{{ netTotal(sale) | currencyDisplay }}</span>
+  </div>
+  }
   @if (sale.tax > 0) {
   <div class="receipt__row receipt__row--muted">
     <span>{{ (sale.vatIncluded ? 'pos.vatIncluded' : 'pos.vatAdded') | translate }}</span>

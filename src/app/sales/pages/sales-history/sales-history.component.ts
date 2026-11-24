@@ -15,7 +15,7 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatDatepickerModule } from '@angular/material/datepicker';
 import { MatPaginatorModule } from '@angular/material/paginator';
-import { SalesService, Sale, saleCardIn, saleCashIn } from '../../../core/services/sales.service';
+import { SalesService, Sale, saleCardIn, saleCashIn, saleNetTotal } from '../../../core/services/sales.service';
 import { TranslatePipe } from '../../../core/pipes/translate.pipe';
 import { CurrencyDisplayPipe } from '../../../core/pipes/currency-display.pipe';
 import { createPagination } from '../../../core/utils/pagination';
@@ -111,6 +111,7 @@ export class SalesHistoryComponent {
   });
 
   pagination = createPagination(this.filteredSales);
+  filteredTotal = computed(() => this.filteredSales().reduce((s, sale) => s + saleNetTotal(sale), 0));
 
   /** Fiscal receipts are on at this till: unsent sales get a warning and a filter. */
   fiscalOn = inject(FiscalService).enabled;

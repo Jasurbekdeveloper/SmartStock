@@ -373,6 +373,27 @@ export class PosComponent implements OnInit {
   /** Manager who approved a bigger discount on this ticket with their PIN. */
   discountApprover = signal<Approver | null>(null);
 
+  /** The ticket, after `cartDiscount`, sells below cost (only lines with a known cost count). */
+  private belowCost(cartDiscount: number): boolean {
+    const lines = this.checkoutLines();
+    if (!lines.some((l) => (l.costPrice ?? 0) > 0)) return false;
+    return calculateCheckout(lines, cartDiscount, { vatRate: this.vatRate(), pricesIncludeVat: this.pricesIncludeVat() }).profit < 0;
+  }
+
+  /** Manager PIN for a reason other than the discount limit (approval holds for the ticket). */
+  private async requestApproval(reasonKey: string): Promise<boolean> {
+    this.dialogOpen.set(true);
+    const result = await firstValueFrom(
+      this.dialog.open(PinDialogComponent, { width: '380px', data: { mode: 'verify', reason: this.translation.translate(reasonKey) } }).afterClosed()
+    );
+    this.dialogOpen.set(false);
+    if (result && result !== true) {
+      this.discountApprover.set(result);
+      return true;
+    }
+    return false;
+  }
+
   /** Asks a manager's PIN; on success the limit is lifted for the rest of the ticket. */
   private async requestDiscountApproval(): Promise<boolean> {
     this.dialogOpen.set(true);
@@ -981,7 +1002,8 @@ export class PosComponent implements OnInit {
       lines: this.checkoutLines(),
       vat: { vatRate: this.vatRate(), pricesIncludeVat: this.pricesIncludeVat() },
       customers: this.customers(),
-      fiscal: this.fiscalActive()
+      fiscal: this.fiscalActive(),
+      showProfit: roleCan(this.currentUser()?.role, 'products.viewCost')
     };
 
     this.dialogOpen.set(true);
@@ -1001,6 +1023,15 @@ export class PosComponent implements OnInit {
       void this.requestDiscountApproval().then((ok) => {
         if (ok) this.completeSale(payment);
         else this.toast.error(`${this.translation.translate('pos.discountLimit')}: ${this.maxDiscountPercent()}%`);
+      });
+      return;
+    }
+    // Below cost (discount past the margin): a cashier needs a manager's PIN, like a
+    // big discount — the dialog has already shown the warning to everyone.
+    if (this.belowCost(payment.discount) && !this.canEditPrice() && !this.discountApprover()) {
+      void this.requestApproval('pin.belowCostReason').then((ok) => {
+        if (ok) this.completeSale(payment);
+        else this.toast.error(this.translation.translate('pos.belowCostWarn'));
       });
       return;
     }

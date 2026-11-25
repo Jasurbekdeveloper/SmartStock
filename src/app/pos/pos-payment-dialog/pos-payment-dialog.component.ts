@@ -36,6 +36,8 @@ export interface PosPaymentDialogData {
   customers: Customer[];
   /** Receipts go to the tax office from this till: offers Click / Payme / Uzum via the register. */
   fiscal?: boolean;
+  /** The user may see cost/profit figures (the loss amount is shown to them only). */
+  showProfit?: boolean;
 }
 
 export interface PosPaymentDialogResult {
@@ -123,6 +125,12 @@ export class PosPaymentDialogComponent {
   discount = computed(() => resolveDiscount(this.baseSubtotal, this.discountInput(), this.discountMode()));
 
   checkout = computed(() => calculateCheckout(this.data.lines, this.discount(), this.data.vat));
+  /** Profit after every discount and VAT; below zero the sale loses money (break-even passed). */
+  loss = computed(() => {
+    const profit = this.checkout().profit;
+    const hasCost = this.data.lines.some((l) => (l.costPrice ?? 0) > 0);
+    return hasCost && profit < 0 ? -profit : 0;
+  });
   total = computed(() => this.checkout().total);
 
   /** Total without the cart discount, shown struck through while one is applied. */

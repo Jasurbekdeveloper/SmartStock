@@ -1,3 +1,4 @@
+import { SettingsService } from '../../../core/services/settings.service';
 import { productSaveErrorText } from '../../../core/utils/product-save-error';
 import { ChangeDetectorRef, Component, computed, inject, OnDestroy, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
@@ -94,7 +95,9 @@ export class ProductCreateComponent implements OnDestroy {
   private currentUser = toSignal(this.authService.currentUser$, { initialValue: null });
   /** Cost price is purchasing/margin data — cashiers only need the selling price. */
   canSeeCost = computed(() => roleCan(this.currentUser()?.role, 'products.viewCost'));
-  readonly margin = priceMargin;
+  readonly marginSettings = inject(SettingsService);
+  /** Markup and margin on the price without VAT — the same profit the sale will book. */
+  readonly margin = (cost: number | null | undefined, price: number | null | undefined) => priceMargin(cost, price, { vatRate: this.marginSettings.vatRate(), pricesIncludeVat: this.marginSettings.pricesIncludeVat() });
   readonly formatNumber = formatNumber;
 
   submitting = signal(false);

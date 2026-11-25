@@ -226,7 +226,8 @@
     "duplicateCode": "Bu shtrix-kod yoki SKU boshqa mahsulotda bor: {{code}}",
     "posPinned": "Kassada «Ommabop» boshida ko'rsatish",
     "markup": "Ustama",
-    "margin": "Marja"
+    "margin": "Marja",
+    "exVat": "QQSsiz narxdan"
   },
   "units": {
     "dona": "dona",
@@ -349,7 +350,9 @@
     "hideKeypad": "Klaviaturani yashirish",
     "debtAfterSale": "Sotuvdan keyin",
     "creditLimit": "Limit",
-    "debt": "Nasiya"
+    "debt": "Nasiya",
+    "belowCostWarn": "Diqqat: chegirma marjadan katta — bu sotuv tannarxdan past (zarar)",
+    "belowCostShort": "Tannarxdan past"
   },
   "stock": {
     "title": "Qoldiq boshqaruvi",
@@ -434,7 +437,9 @@
     "countWhole": "Ro'yxatni yuklash",
     "wholeWarehouse": "Butun ombor",
     "loadList": "Mahsulotlarni qo'shish",
-    "countedOf": "Sanalgan"
+    "countedOf": "Sanalgan",
+    "extraCosts": "Qo'shimcha xarajatlar (logistika, bojxona, qadoq)",
+    "extraCostsHint": "Tovarlar qiymatiga mutanosib bo'lib, tannarxga qo'shiladi. Ta'minotchi qarziga qo'shilmaydi. Buni xarajatlarga alohida kiritmang — ikki marta hisoblanadi."
   },
   "sales": {
     "title": "Sotuvlar",
@@ -1619,7 +1624,8 @@
     "discountReason": "Chegirma kassir limitidan katta",
     "approvedBy": "Chegirmani tasdiqlagan",
     "returnReason": "Qaytarish summasi limitdan katta",
-    "lineDeleteReason": "Kassadan qatorni o'chirish"
+    "lineDeleteReason": "Kassadan qatorni o'chirish",
+    "belowCostReason": "Tannarxdan past sotuv"
   },
   "receipt": {
     "cartDiscountShare": "Umumiy chegirma ulushi",

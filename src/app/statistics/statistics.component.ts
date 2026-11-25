@@ -1,3 +1,4 @@
+import { computePnl } from '../core/utils/finance';
 import { RouterModule } from '@angular/router';
 import { Component, computed, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
@@ -213,7 +214,10 @@ export class StatisticsComponent {
    *  rather than poisoning the sum with `NaN` — see the `profitCaveat` note in the template. */
   totalNetProfit = computed(() => this.filteredSales().reduce((sum, s) => sum + saleNetProfit(s), 0));
 
-  profitMargin = computed(() => (this.totalRevenue() > 0 ? (this.totalNetProfit() / this.totalRevenue()) * 100 : 0));
+  /** Margin = profit / revenue WITHOUT VAT (the VAT belongs to the budget), the same
+   *  figure as "Yalpi marja" in P&L. Dividing by the VAT-inclusive revenue showed
+   *  17.9% where P&L showed 20%. */
+  profitMargin = computed(() => computePnl(this.filteredSales(), []).grossMargin * 100);
 
   /** Full per-method breakdown (count + amount) — feeds the payment-method pie
    *  chart; `topPaymentMethod` below is just its first (largest) entry. */

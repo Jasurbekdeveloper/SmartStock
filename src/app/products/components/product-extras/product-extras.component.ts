@@ -1,4 +1,6 @@
-import { Component, input, output } from '@angular/core';
+import { priceMargin } from '../../../core/utils/price-margin';
+import { SettingsService } from '../../../core/services/settings.service';
+import { Component, inject, input, output } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
@@ -203,6 +205,8 @@ export class ProductExtrasComponent {
     this.draft().altUnits.splice(index, 1);
   }
 
+  private vatSettings = inject(SettingsService);
+
   /** Discount of the wholesale price vs retail, and margin vs cost (staff only). */
   wholesaleHint(): { text: string; bad: boolean } | null {
     const w = Number(this.draft().wholesalePrice);
@@ -211,7 +215,9 @@ export class ProductExtrasComponent {
     const off = Math.round((1 - w / p) * 1000) / 10;
     const c = Number(this.cost());
     const parts = [`${off > 0 ? '−' : '+'}${Math.abs(off)}%`];
-    if (this.showCost() && c > 0) parts.push(`${formatNumber(w - c, 0)}`);
-    return { text: parts.join(' · '), bad: this.showCost() && c > 0 && w < c };
+    // Profit at the wholesale price, VAT taken out the same way a sale books it.
+    const m = this.showCost() ? priceMargin(c, w, { vatRate: this.vatSettings.vatRate(), pricesIncludeVat: this.vatSettings.pricesIncludeVat() }) : null;
+    if (m) parts.push(`${formatNumber(m.profit, 0)} (${m.marginPercent}%)`);
+    return { text: parts.join(' · '), bad: !!m?.belowCost };
   }
 }

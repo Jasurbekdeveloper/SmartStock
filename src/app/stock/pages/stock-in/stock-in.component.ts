@@ -1,3 +1,6 @@
+import { priceMargin } from '../../../core/utils/price-margin';
+import { landedUnitCosts } from '../../../core/utils/landed-cost';
+import { SettingsService } from '../../../core/services/settings.service';
 import { Component, computed, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -100,6 +103,14 @@ export class StockInComponent {
   supplierId = signal<string>(MANUAL_SUPPLIER_OPTION);
   supplierName = signal('');
   invoiceNo = signal('');
+  /** Logistics / customs / packing of this delivery, spread into the unit costs. */
+  extraCosts = signal(0);
+  private landed = computed(() =>
+    landedUnitCosts(
+      this.rows().map((r) => ({ quantity: Number(r.quantity) || 0, costPrice: Number(r.costPrice) || 0 })),
+      this.extraCosts()
+    )
+  );
   rows = signal<ReceiveRow[]>([]);
   query = signal('');
   payment = signal<ReceivePayment>('bank');
@@ -244,9 +255,14 @@ export class StockInComponent {
     return roundMoney((Number(r.quantity) || 0) * (Number(r.costPrice) || 0));
   }
 
+  /** The selling price (without VAT) doesn't cover the unit cost with delivery costs. */
   marginWarning(r: ReceiveRow): boolean {
-    return (Number(r.sellingPrice) || 0) > 0 && (Number(r.sellingPrice) || 0) < (Number(r.costPrice) || 0);
+    const index = this.rows().indexOf(r);
+    const cost = this.landed()[index] ?? (Number(r.costPrice) || 0);
+    const m = priceMargin(cost, Number(r.sellingPrice) || 0, { vatRate: this.vatSettings.vatRate(), pricesIncludeVat: this.vatSettings.pricesIncludeVat() });
+    return !!m?.belowCost;
   }
+  private vatSettings = inject(SettingsService);
 
   setPayMode(mode: 'full' | 'credit' | 'partial') {
     this.paidNowInput.set(mode === 'full' ? null : mode === 'credit' ? 0 : Math.round(this.total() / 2));
@@ -298,6 +314,7 @@ export class StockInComponent {
         drawerShiftId: payment === 'drawer' ? this.openShift()?.id : undefined,
         dueDate: this.owed() > 0 ? fromDateInput(this.dueDate()) : null,
         note: this.note(),
+        extraCosts: this.extraCosts() || undefined,
         lines: this.rows().map((r) => {
           const expiry = fromDateInput(r.expiryDate);
           return {

@@ -231,7 +231,7 @@
           @if (canSeeCost()) {
           @if (margin(p.cost, p.price); as m) {
           <mat-hint [class.text-red-600]="m.belowCost">
-            {{ (m.belowCost ? 'products.belowCost' : 'products.profit') | translate }}: {{ formatNumber(m.profit) }} · {{ 'products.markup' | translate }} {{ m.percent }}% · {{ 'products.margin' | translate }} {{ m.marginPercent }}%
+            {{ (m.belowCost ? 'products.belowCost' : 'products.profit') | translate }}: {{ formatNumber(m.profit) }} · {{ 'products.markup' | translate }} {{ m.percent }}% · {{ 'products.margin' | translate }} {{ m.marginPercent }}%@if (marginSettings.pricesIncludeVat() && marginSettings.vatRate() > 0) { <span class="opacity-70">({{ 'products.exVat' | translate }})</span>}
           </mat-hint>
           }
           }

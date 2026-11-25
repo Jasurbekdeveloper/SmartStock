@@ -1,3 +1,4 @@
+import { SettingsService } from '../../../core/services/settings.service';
 import { productSaveErrorText } from '../../../core/utils/product-save-error';
 import { Component, ElementRef, computed, inject, signal, viewChild } from '@angular/core';
 import { CommonModule } from '@angular/common';
@@ -107,7 +108,9 @@ export class ProductQuickComponent {
   saving = signal(false);
   log = signal<LogRow[]>([]);
 
-  margin = computed(() => priceMargin(this.cost(), this.price()));
+  readonly marginSettings = inject(SettingsService);
+  /** Markup and margin on the price without VAT — the same profit the sale will book. */
+  margin = computed(() => priceMargin(this.cost(), this.price(), { vatRate: this.marginSettings.vatRate(), pricesIncludeVat: this.marginSettings.pricesIncludeVat() }));
 
   summary = computed(() => {
     const rows = this.log();

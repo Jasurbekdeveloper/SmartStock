@@ -1,3 +1,4 @@
+import { landedUnitCosts } from '../utils/landed-cost';
 import { Injectable, inject } from '@angular/core';
 import { Observable, firstValueFrom, from } from 'rxjs';
 import { switchMap } from 'rxjs/operators';
@@ -45,6 +46,8 @@ export interface StockEntry {
    *  was recorded against a known supplier rather than typed in manually. */
   supplierId?: string;
   costPrice?: number;
+  /** Unit cost with this delivery's logistics/customs/packing share (when there was any). */
+  landedCost?: number;
   totalCost?: number;
   /** Cost of goods lost by this movement (write-off, inventory shortage; negative for a
    *  surplus) — counted in profit & loss. Absent on movements that are no loss. */
@@ -79,6 +82,9 @@ export interface ReceiveGoodsInput {
   drawerShiftId?: string;
   dueDate?: Date | null;
   note?: string;
+  /** Logistics, customs, packing for this delivery (not owed to the supplier): spread
+   *  over the lines by value and added to their cost price — see landedUnitCosts. */
+  extraCosts?: number;
 }
 
 /** Most lines one delivery may have: ≤ 3 writes per line, Firestore allows 500 per commit. */
@@ -288,15 +294,19 @@ export class StockService {
     const user = this.authService.getCurrentUser();
     const wb = writeBatch(this.firestore);
     let total = 0;
+    // Unit cost including this delivery's logistics/customs/packing share.
+    const landed = landedUnitCosts(input.lines, input.extraCosts ?? 0);
 
-    for (const line of input.lines) {
+    for (const [index, line] of input.lines.entries()) {
+      // What the supplier is owed stays the invoice price; the stock is valued at landed cost.
       const lineTotal = roundMoney(line.quantity * line.costPrice);
       total += lineTotal;
+      const unitCost = landed[index];
       const batchId = line.batch
         ? this.batchService.addToWrite(wb, line.productId, {
             ...line.batch,
             quantity: line.quantity,
-            costPrice: line.costPrice,
+            costPrice: unitCost,
             supplierId: input.supplierId ?? null
           })
         : undefined;
@@ -311,8 +321,11 @@ export class StockService {
             newQuantity: roundQty(line.currentQuantity + line.quantity),
             supplier: input.supplierName,
             supplierId: input.supplierId,
+            // Invoice price and total as the supplier billed them (supplier reports)…
             costPrice: line.costPrice,
             totalCost: lineTotal,
+            // …and the unit cost with delivery costs, which the stock is valued at.
+            landedCost: unitCost !== line.costPrice ? unitCost : undefined,
             invoiceNo: input.invoiceNo?.trim() || undefined,
             batchId,
             createdAt: serverTimestamp()
@@ -322,7 +335,7 @@ export class StockService {
       );
       wb.update(doc(this.firestore, 'products', line.productId), {
         quantity: increment(line.quantity),
-        cost: StockService.averageCost(line.currentQuantity, line.currentCost || line.costPrice, line.quantity, line.costPrice),
+        cost: StockService.averageCost(line.currentQuantity, line.currentCost || unitCost, line.quantity, unitCost),
         price: line.sellingPrice,
         updatedAt: serverTimestamp()
       });
@@ -334,7 +347,7 @@ export class StockService {
       entityType: 'supplier',
       entityId: input.supplierId ?? 'none',
       entityName: input.supplierName || undefined,
-      after: stripUndefined({ lines: input.lines.length, total, paidNow, invoiceNo: input.invoiceNo?.trim() || undefined })
+      after: stripUndefined({ lines: input.lines.length, total, paidNow, extraCosts: input.extraCosts || undefined, invoiceNo: input.invoiceNo?.trim() || undefined })
     });
 
     if (input.supplierId) {

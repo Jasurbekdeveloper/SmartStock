@@ -226,7 +226,8 @@
     "duplicateCode": "This barcode or SKU already belongs to another product: {{code}}",
     "posPinned": "Pin to the front of “Popular” at the till",
     "markup": "Markup",
-    "margin": "Margin"
+    "margin": "Margin",
+    "exVat": "on price excl. VAT"
   },
   "units": {
     "dona": "pcs",
@@ -349,7 +350,9 @@
     "hideKeypad": "Hide keypad",
     "debtAfterSale": "After this sale",
     "creditLimit": "Limit",
-    "debt": "Debt"
+    "debt": "Debt",
+    "belowCostWarn": "Warning: the discount exceeds the margin — this sale is below cost (a loss)",
+    "belowCostShort": "Below cost"
   },
   "stock": {
     "title": "Stock Management",
@@ -434,7 +437,9 @@
     "countWhole": "Load a list",
     "wholeWarehouse": "Whole warehouse",
     "loadList": "Add products",
-    "countedOf": "Counted"
+    "countedOf": "Counted",
+    "extraCosts": "Extra costs (logistics, customs, packing)",
+    "extraCostsHint": "Spread over the lines by value and added to the cost price. Not added to the supplier's debt. Don't also enter them as expenses — they would count twice."
   },
   "sales": {
     "title": "Sales",
@@ -1619,7 +1624,8 @@
     "discountReason": "Discount over the cashier's limit",
     "approvedBy": "Discount approved by",
     "returnReason": "Return amount is above the limit",
-    "lineDeleteReason": "Deleting a line at the till"
+    "lineDeleteReason": "Deleting a line at the till",
+    "belowCostReason": "Sale below cost"
   },
   "receipt": {
     "cartDiscountShare": "Share of ticket discount",

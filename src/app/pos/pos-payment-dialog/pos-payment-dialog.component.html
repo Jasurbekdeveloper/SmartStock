@@ -202,6 +202,13 @@
 
   </mat-dialog-content>
 
+  @if (loss() > 0) {
+  <!-- The discount went past the margin: this sale is below cost. -->
+  <div class="mx-6 mb-2 flex items-start gap-2 rounded-xl px-3 py-2 text-sm font-medium bg-[var(--danger-soft)] text-[var(--danger-strong)]" role="alert">
+    <mat-icon class="shrink-0">warning</mat-icon>
+    <span>{{ 'pos.belowCostWarn' | translate }}@if (data.showProfit) {: <b class="money">−{{ loss() | currencyDisplay:0 }}</b>}</span>
+  </div>
+  }
   <mat-dialog-actions class="!px-6 !pb-5 gap-2">
     <button mat-button (click)="cancel()">{{ 'buttons.cancel' | translate }} <span class="opacity-60 text-xs">Esc</span></button>
     <span class="flex-1"></span>

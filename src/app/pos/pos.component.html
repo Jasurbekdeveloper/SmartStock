@@ -331,6 +331,9 @@
               DM {{ item.markingCodes?.length ?? 0 }}/{{ item.quantity | number:'1.0-0' }}
             </span>
             }
+            @if (item.costPrice && (summary().lines[i]?.profit ?? 0) < 0) {
+            <span class="badge badge--red !py-0">{{ 'pos.belowCostShort' | translate }}</span>
+            }
             @if (isOverStock(item)) {
             <span class="badge badge--red !py-0">{{ 'pos.inStock' | translate }}: {{ stockOf(item.productId) | sum:2 }}</span>
             }

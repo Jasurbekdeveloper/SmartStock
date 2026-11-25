@@ -108,7 +108,7 @@
         </div>
         @if (canSeeCost() && margin(); as m) {
         <p class="text-sm" [class.text-loss]="m.belowCost" [class.text-profit]="!m.belowCost">
-          {{ (m.belowCost ? 'products.belowCost' : 'products.profit') | translate }}: <b class="money">{{ m.profit | currencyDisplay:0 }}</b> · {{ 'products.markup' | translate }} {{ m.percent }}% · {{ 'products.margin' | translate }} {{ m.marginPercent }}%
+          {{ (m.belowCost ? 'products.belowCost' : 'products.profit') | translate }}: <b class="money">{{ m.profit | currencyDisplay:0 }}</b> · {{ 'products.markup' | translate }} {{ m.percent }}% · {{ 'products.margin' | translate }} {{ m.marginPercent }}%@if (marginSettings.pricesIncludeVat() && marginSettings.vatRate() > 0) { <span class="opacity-70">({{ 'products.exVat' | translate }})</span>}
         </p>
         }
         <div class="flex items-center justify-end gap-2 pt-1">

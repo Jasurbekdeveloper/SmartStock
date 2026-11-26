@@ -16,6 +16,7 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
+      - run: node scripts/i18n.mjs check
       - run: npx ng test --watch=false
       - run: npm run build -- --configuration production
       - uses: FirebaseExtended/action-hosting-deploy@v0
